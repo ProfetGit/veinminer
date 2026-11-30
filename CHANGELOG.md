@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.2.1 — 2026-11-30
+
+### Fixed
+- **Blocks keep their colour when the chain picks them up** on Minecraft 26.1.2, 1.21.11, 1.21.1 and 1.20.1. With a shader pack on, these versions still show the colour change.
+- **A vein stopped by an add-on now tells you why.** With Enchanted Veinminer, for example, the action bar says what your tool needs instead of nothing happening. ([#14](https://github.com/ProfetGit/veinminer/issues/14))
+- **Opening the block picker no longer crashes** when a modded block fails to report its hardness, as seen with Dynamic Trees installed. ([#8](https://github.com/ProfetGit/veinminer/issues/8))
+
 ## 2.2.0 — 2026-11-27
 
 ### Changed
