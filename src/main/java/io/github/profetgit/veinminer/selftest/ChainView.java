@@ -23,10 +23,11 @@ import net.minecraft.world.phys.Vec3;
 /**
  * {@code chainview}: the chain animation in front of a first-person camera, one frame per client frame in
  * {@code frames/<subject>/}, for the contact sheet and the critic. Not part of {@code all}; select with {@code scene=chainview}
- * (or {@code chainview,cave} for one subject).
+ * (or {@code chainview,cave} for one subject). The {@code still*} and {@code goldcube} subjects swap real blocks for resting
+ * stand-ins under the same camera and write {@code scene.json} (camera and swapped faces) for {@code dev/colorpop.py faces}.
  */
 final class ChainView {
-    static final String[] SUBJECTS = {"small", "cave", "modded", "glow", "still", "stilldown", "goldcube"};
+    static final String[] SUBJECTS = {"small", "cave", "modded", "glow", "still", "stilldown", "stillturf", "goldcube"};
     private static int VEIN = 30;
 
     static void vein(int n) {
@@ -36,6 +37,7 @@ final class ChainView {
     private static boolean still;
     private static String subject0 = "";
     private static volatile boolean swapped;
+    private static int resting;
     private static Vec3 home;
     private static volatile boolean started;
     private static List<BlockPos> cells;
@@ -62,13 +64,13 @@ final class ChainView {
         Vec3 cam;
         Vec3 aim;
         switch (subject) {
-            case "cave", "glow", "still", "stilldown", "goldcube" -> {
+            case "cave", "glow", "still", "stilldown", "stillturf", "goldcube" -> {
                 Rig.cube(0, 0, 0, 12, 12, 12, Blocks.STONE);
                 Rig.cube(1, 1, 5, 10, 5, 6, Blocks.AIR);
-                if (subject.startsWith("still") || subject.equals("goldcube")) {
+                if (subject.startsWith("still")) {
                     Rig.cube(5, 6, 8, 2, 6, 2, Blocks.AIR);
                     Rig.set(Rig.at(5, 3, 7), Blocks.LIGHT.defaultBlockState().setValue(net.minecraft.world.level.block.LightBlock.LEVEL, 3));
-                } else {
+                } else if (!subject.equals("goldcube")) {
                     Rig.set(Rig.at(2, 3, 5), Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, Direction.SOUTH));
                     Rig.set(Rig.at(9, 3, 5), Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, Direction.SOUTH));
                 }
@@ -83,7 +85,8 @@ final class ChainView {
                     for (int x = 4; x <= 6; x++) for (int y = 1; y <= 3; y++) for (int z = 6; z <= 8; z++) cells.add(Rig.at(x, y, z));
                     cam = new Vec3(9.3, 3.2, 10.3);
                     aim = new Vec3(5.6, 2.4, 7.4);
-                    Rig.set(Rig.at(9, 5, 10), Blocks.LIGHT.defaultBlockState().setValue(net.minecraft.world.level.block.LightBlock.LEVEL, 9));
+                    // no sky shaft here: the open sides must get the same light after all 27 blocks have turned to air
+                    Rig.set(Rig.at(9, 5, 10), Blocks.LIGHT.defaultBlockState().setValue(net.minecraft.world.level.block.LightBlock.LEVEL, 15));
                 }
                 if (subject.equals("stilldown")) {
                     cells = new ArrayList<>();
@@ -113,6 +116,11 @@ final class ChainView {
         }
         if (subject.equals("still")) ore = Blocks.COPPER_ORE;
         if (!subject.equals("modded")) for (BlockPos p : cells) Rig.set(p, ore.defaultBlockState());
+        // block-display stand-ins: tinted, layered and plain ground blocks
+        if (subject.equals("stillturf")) {
+            Block[] ground = {Blocks.GRASS_BLOCK, Blocks.CLAY, Blocks.DIRT, Blocks.PODZOL};
+            for (int i = 0; i < cells.size(); i++) Rig.set(cells.get(i), ground[i % ground.length].defaultBlockState());
+        }
         Rig.hold(Rig.pick(0, 0));
         Vec3 b = Vec3.atLowerCornerOf(Rig.base);
         Vec3 feet = b.add(cam);
@@ -176,8 +184,11 @@ final class ChainView {
                     return;
                 }
                 server.execute(() -> {
-                    for (BlockPos p : cells) {
-                        if (!subject0.equals("stilldown") && !subject0.equals("goldcube") && p.getZ() != Rig.base.getZ() + 4) continue;
+                    List<BlockPos> front = cells.stream()
+                        .filter(p -> subject0.equals("stilldown") || subject0.equals("goldcube") || p.getZ() == Rig.base.getZ() + 4).toList();
+                    SelfTest.writeFrameFile(subject0, "scene.json", scene(front));
+                    resting = front.size();
+                    for (BlockPos p : front) {
                         BlockState state = Rig.level.getBlockState(p);
                         io.github.profetgit.veinminer.Veinminer.LOG.info("still swap {} {}", p, state.getBlock());
                         Rig.set(p, Blocks.AIR.defaultBlockState());
@@ -197,11 +208,32 @@ final class ChainView {
         started = true;
     }
 
+    /** The camera and every open side of the blocks about to be swapped, all relative to the scene's base. */
+    private static String scene(List<BlockPos> swap) {
+        Vec3 e = Rig.player.getEyePosition().subtract(Vec3.atLowerCornerOf(Rig.base));
+        List<String> faces = new ArrayList<>();
+        for (BlockPos p : swap) {
+            BlockPos r = p.subtract(Rig.base);
+            for (Direction d : Direction.values()) {
+                if (Rig.level.getBlockState(p.relative(d)).canOcclude()) continue;
+                faces.add(String.format("[%d,%d,%d,\"%s\"]", r.getX(), r.getY(), r.getZ(), d.getName()));
+            }
+        }
+        return String.format(java.util.Locale.ROOT, "{\"eye\":[%f,%f,%f],\"yaw\":%f,\"pitch\":%f,\"shaders\":%b,\"faces\":[%s]}%n",
+            e.x, e.y, e.z, yaw, pitch, io.github.profetgit.veinminer.client.render.ShaderPack.active(), String.join(",", faces));
+    }
+
     static boolean done() {
         return started && Chain.count() == 0 && (!still || swapped);
     }
 
     static void finish(MinecraftServer server, String subject) {
+        if (still) {
+            Rig.eq("chainview " + subject + ": stand-ins resting", resting, Fx.liveCount());
+            Fx.clear();
+            leave();
+            return;
+        }
         Rig.eq("chainview " + subject + ": vein of " + VEIN + " all broke", VEIN, Rig.air(cells));
         int items = 0;
         double near = 1e9, far = 0, lowest = 1e9;
@@ -215,6 +247,10 @@ final class ChainView {
         }
         Rig.check("chainview " + subject + ": loot is " + VEIN + " items", items == VEIN, "items " + items + " from the eyes " + String.format("%.1f-%.1f", near, far) + " lowest y " + String.format("%.2f", lowest));
         Rig.eq("chainview " + subject + ": no tracked fx left", 0, Fx.liveCount());
+        leave();
+    }
+
+    private static void leave() {
         Rig.grab();
         Rig.clear();
         Rig.player.teleportTo(home.x, home.y, home.z);

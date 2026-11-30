@@ -1,6 +1,6 @@
 package io.github.profetgit.veinminer.mixin;
 
-//? if >=26.2 {
+//? if >=1.21.11 {
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.profetgit.veinminer.client.render.StandDraw;
 import io.github.profetgit.veinminer.client.render.StandState;
@@ -33,8 +33,29 @@ public abstract class ItemDisplayRendererMixin {
     }
 }
 //?} else {
-/*import org.spongepowered.asm.mixin.Mixin;
+/*import com.mojang.blaze3d.vertex.PoseStack;
+import io.github.profetgit.veinminer.client.render.StandDraw;
+import io.github.profetgit.veinminer.core.StandKeys;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.DisplayRenderer;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.item.BlockItem;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(net.minecraft.client.Minecraft.class)
-public abstract class ItemDisplayRendererMixin {}
+/^* An ore stand-in (an item display on the server, so a vanilla client keeps the ore glow) is drawn like the other stand-ins: as its block. ^/
+@Mixin(DisplayRenderer.ItemDisplayRenderer.class)
+public abstract class ItemDisplayRendererMixin {
+    @Inject(method = "renderInner(Lnet/minecraft/world/entity/Display$ItemDisplay;Lnet/minecraft/world/entity/Display$ItemDisplay$ItemRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IF)V",
+        at = @At("HEAD"), cancellable = true)
+    private void veinminer$moving(Display.ItemDisplay entity, Display.ItemDisplay.ItemRenderState item, PoseStack poseStack,
+                                  MultiBufferSource buffers, int light, float progress, CallbackInfo ci) {
+        Display.RenderState state = entity.renderState();
+        if (state == null || !StandKeys.isMark(state.glowColorOverride()) || !(item.itemStack().getItem() instanceof BlockItem b)) return;
+        if (StandDraw.submit(b.getBlock().defaultBlockState(), entity.getX(), entity.getY(), entity.getZ(), state.glowColorOverride(), true,
+            poseStack, buffers)) ci.cancel();
+    }
+}
 *///?}

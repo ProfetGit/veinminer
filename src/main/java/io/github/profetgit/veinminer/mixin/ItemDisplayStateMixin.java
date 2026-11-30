@@ -1,6 +1,6 @@
 package io.github.profetgit.veinminer.mixin;
 
-//? if >=26.2 {
+//? if >=1.21.11 {
 import io.github.profetgit.veinminer.client.render.StandState;
 import net.minecraft.client.renderer.entity.state.ItemDisplayEntityRenderState;
 import net.minecraft.world.level.block.state.BlockState;

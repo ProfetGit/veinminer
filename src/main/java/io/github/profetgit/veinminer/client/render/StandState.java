@@ -1,6 +1,6 @@
 package io.github.profetgit.veinminer.client.render;
 
-//? if >=26.2 {
+//? if >=1.21.11 {
 import net.minecraft.world.level.block.state.BlockState;
 
 public interface StandState {

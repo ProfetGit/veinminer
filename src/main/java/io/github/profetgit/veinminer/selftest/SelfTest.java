@@ -128,18 +128,22 @@ public final class SelfTest {
         }
     }
 
-    /** {@code ticks.txt} beside the frames: "frame client-tick" per line, to read the real frame rate off the sheet. */
-    private static void writeTicks() {
-        Path file = Path.of(OUT, "frames", captureName, "ticks.txt");
-        String text = CAPTURE_TICKS.toString();
+    /** A text file beside a capture's frames. */
+    static void writeFrameFile(String capture, String name, String text) {
+        Path file = Path.of(OUT, "frames", capture, name);
         WRITER.execute(() -> {
             try {
                 Files.createDirectories(file.getParent());
                 Files.writeString(file, text);
             } catch (IOException e) {
-                VeinminerClient.LOG.warn("[selftest] ticks write failed: {}", e.toString());
+                VeinminerClient.LOG.warn("[selftest] {} write failed: {}", name, e.toString());
             }
         });
+    }
+
+    /** {@code ticks.txt} beside the frames: "frame client-tick" per line, to read the real frame rate off the sheet. */
+    private static void writeTicks() {
+        writeFrameFile(captureName, "ticks.txt", CAPTURE_TICKS.toString());
     }
 
     public static void record(String name, boolean pass, String detail) {

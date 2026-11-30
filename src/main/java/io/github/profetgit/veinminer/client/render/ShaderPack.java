@@ -2,12 +2,15 @@ package io.github.profetgit.veinminer.client.render;
 
 //? if >=26.2 {
 import com.mojang.blaze3d.vertex.VertexConsumer;
+//?}
 import io.github.profetgit.veinminer.Veinminer;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
+//? if >=26.2 {
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
+//?}
 
 /** Iris, reflective (no dependency): whether a shader pack is on, and the per-vertex block id its chunk meshes carry. */
 public final class ShaderPack {
@@ -22,7 +25,14 @@ public final class ShaderPack {
             // Oculus keeps Iris's classes under its own mod id
             if (Veinminer.platform().isModLoaded("iris") || Veinminer.platform().isModLoaded("oculus")) {
                 try {
-                    inUse = MethodHandles.publicLookup().findStatic(Class.forName("net.irisshaders.iris.Iris"), "isPackInUseQuick", MethodType.methodType(boolean.class));
+                    try {
+                        inUse = MethodHandles.publicLookup().findStatic(Class.forName("net.irisshaders.iris.Iris"), "isPackInUseQuick", MethodType.methodType(boolean.class));
+                    } catch (NoSuchMethodException old) {
+                        // older Oculus builds only answer through the public API
+                        Class<?> api = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
+                        inUse = MethodHandles.publicLookup().findVirtual(api, "isShaderPackInUse", MethodType.methodType(boolean.class))
+                            .bindTo(api.getMethod("getInstance").invoke(null));
+                    }
                 } catch (Throwable t) {
                     Veinminer.LOG.warn("Veinminer: can't ask Iris whether a shader pack is on ({})", t.toString());
                 }
@@ -37,6 +47,7 @@ public final class ShaderPack {
         }
     }
 
+//? if >=26.2 {
     private static MethodHandle separateAo;
     private static boolean aoTried;
 
@@ -100,9 +111,5 @@ public final class ShaderPack {
         }
         return vc;
     }
+//?}
 }
-//?} else {
-/*public final class ShaderPack {
-    private ShaderPack() {}
-}
-*///?}
