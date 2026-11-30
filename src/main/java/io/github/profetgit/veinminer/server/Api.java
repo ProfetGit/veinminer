@@ -32,7 +32,7 @@ public final class Api {
     public static final String VERSION = "2.0.0";
     public static final int VERSION_ID = 20000;
     private static boolean reloadPending;
-    private static volatile int loadedRuns, cancelRuns;
+    private static volatile int loadedRuns, cancelRuns, hintRuns;
     /** Server tick of the last requires hint per player, so a vetoed player sees it at most once a minute. */
     private static final Map<UUID, Integer> HINTED = new HashMap<>();
 
@@ -50,6 +50,11 @@ public final class Api {
     /** Times {@code #veinminer:api/cancel} ran since the JVM started (tests). */
     public static int cancelRuns() {
         return cancelRuns;
+    }
+
+    /** Times the requires hint reached a player's action bar since the JVM started (tests). */
+    public static int hintRuns() {
+        return hintRuns;
     }
 
     /** Sets the meta (the pack set only these keys, so other keys an add-on keeps there survive) and runs the loaded tag. */
@@ -100,7 +105,7 @@ public final class Api {
                 if (ok) cancelled[0] = true;
             });
         server.getCommands().performPrefixedCommand(source, "execute if function #" + CANCEL + " run return 1");
-        if (cancelled[0]) hint(server, player);
+        if (cancelled[0]) hint(server, player, source);
 //?} else {
 /*        // 1.20.1 has neither /return nor /execute if function: a function of the cancel tag cannot veto here, only BEFORE_VEIN listeners
         boolean[] cancelled = {false};
@@ -113,13 +118,15 @@ public final class Api {
      * Veinminer's "Your pickaxe needs the Veinminer enchantment"), on the action bar and at most once a minute.
      * Without it the vein just doesn't start and nothing says why. The server resolves the text from the storage.
      */
-    private static void hint(MinecraftServer server, ServerPlayer player) {
+    private static void hint(MinecraftServer server, ServerPlayer player, CommandSourceStack source) {
         if (!(server.getCommandStorage().get(META).get("requires") instanceof ListTag l) || l.isEmpty()) return;
         int now = server.getTickCount();
         Integer last = HINTED.get(player.getUUID());
         if (last != null && now - last >= 0 && now - last < 1200) return;
         HINTED.put(player.getUUID(), now);
-        server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
-            "title " + player.getStringUUID() + " actionbar {\"nbt\":\"requires\",\"storage\":\"" + META + "\",\"interpret\":true}");
+        // @s, not the uuid: title takes players only and a uuid selector counts as any entity, so that command never parses
+        server.getCommands().performPrefixedCommand(source.withCallback((ok, result) -> {
+            if (ok) hintRuns++;
+        }), "title @s actionbar {\"nbt\":\"requires\",\"storage\":\"" + META + "\",\"interpret\":true}");
     }
 }
