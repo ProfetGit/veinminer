@@ -42,6 +42,19 @@
     "groups": "1"
   },
   {
+    "regex": "BuiltInRegistries\\.ITEM\\.getTags\\(\\)::iterator",
+    "to": "BuiltInRegistries.ITEM.getTags().map(com.mojang.datafixers.util.Pair::getSecond)::iterator",
+    "when": "<1.21.2",
+    "files": "^Tools\\.java$"
+  },
+  {
+    "regex": "BuiltInRegistries\\.ITEM\\.get\\((TagKey\\.create\\()",
+    "to": "BuiltInRegistries.ITEM.getTag($1",
+    "when": "<1.21.2",
+    "files": "^Tools\\.java$",
+    "groups": "1"
+  },
+  {
     "regex": "Rig\\.server\\.getRandomSequences\\(\\)\\.reset\\(COAL_SEQUENCE, seed\\)",
     "to": "Rig.level.getRandomSequences().reset(COAL_SEQUENCE, (int) seed, true, true)",
     "when": ">=1.21 <1.21.11",

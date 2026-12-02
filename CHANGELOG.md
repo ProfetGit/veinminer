@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.2.2 — 2026-12-02
+
+### Fixed
+- **Pickaxes from other mods now start a vein on Minecraft 1.20.1.** Any tool that mines stone faster than a bare hand counts as a pickaxe, so modded pickaxes (copper tools, for example) work without any setup.
+
+### Added
+- **Your tools:** list a tool from any mod (or an item tag) that should start a vein, in the settings screen ("Your tools") or with `/veinminer tool add` and `/veinminer tool remove`; saved as `custom_tools` in `config/veinminer.json`. A listed item still has to be able to mine the block, so a stick or an apple does nothing.
+
 ## 2.2.1 — 2026-11-30
 
 ### Fixed

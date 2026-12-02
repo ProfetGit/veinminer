@@ -14,6 +14,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -164,9 +165,22 @@ public final class Vein {
      * tool rules make it correct for the block; the player-level check would say yes to any item for a block that needs no tool.
      */
     public static boolean toolFits(ServerPlayer player, ItemStack tool, BlockState state, String group) {
-        if (Groups.isCustom(group)) return tool.isCorrectToolForDrops(state) || needsNoTool(state);
-        if (GroupData.tool(group) == GroupDef.Tool.CORRECT) return tool.isCorrectToolForDrops(state);
-        return tool.is(Hooks.TOOLS) && player.hasCorrectToolForDrops(state);
+        if (Groups.isCustom(group)) return tool.isCorrectToolForDrops(state) || needsNoTool(state) || listedDigs(tool, state);
+        if (GroupData.tool(group) == GroupDef.Tool.CORRECT) return tool.isCorrectToolForDrops(state) || listedDigs(tool, state);
+        return (tool.is(Hooks.TOOLS) || digsStone(tool) || listedDigs(tool, state)) && player.hasCorrectToolForDrops(state);
+    }
+
+    /** A tool on the player's {@code custom_tools} list that really digs this block: listing a stick or an apple changes nothing. */
+    static boolean listedDigs(ItemStack tool, BlockState state) {
+        return Tools.listed(tool) && (tool.getDestroySpeed(state) > 1.0F || tool.isCorrectToolForDrops(state));
+    }
+
+    /**
+     * A pickaxe from any mod, whatever tags it is in: it mines stone faster than a bare hand (an axe, sword or empty hand
+     * does not). Older versions have no shared pickaxe tag, so the tag alone misses modded pickaxes there.
+     */
+    static boolean digsStone(ItemStack tool) {
+        return !tool.isEmpty() && tool.getDestroySpeed(Blocks.STONE.defaultBlockState()) > 1.0F;
     }
 
     /** The vein's tool broke or was used up; the empty hand itself ({@link ItemStack#EMPTY}) is a fine tool for a block that needs none. */

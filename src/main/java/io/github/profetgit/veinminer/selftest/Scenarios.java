@@ -66,6 +66,7 @@ final class Scenarios {
                     .server(server -> GroundScene.finish(server, name));
             }
         }
+        if (M4.want(only, "tools")) s.server(ToolsScene::run);
         if (only.equals("all") || List.of(only.split(",")).contains("custom")) {
             s.server(CustomScene::run).server(CustomScene::edit).waitTicks(60).server(CustomScene::checkEdit);
         }

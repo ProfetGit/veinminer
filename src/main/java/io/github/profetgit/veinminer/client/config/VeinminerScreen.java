@@ -157,7 +157,7 @@ public final class VeinminerScreen extends OptionsSubScreen {
         Map<String, Boolean> groups = new java.util.HashMap<>(next.groups());
         for (String gone : pending.customBlocks()) if (!entries.contains(gone)) groups.remove(gone);
         next = new Config.Values(next.maxBlocks(), next.requireSneak(), next.drops(), next.durability(), next.diagonal(), next.animation(),
-            next.feedback(), next.visitCap(), Map.copyOf(groups), next.customBlocks());
+            next.feedback(), next.visitCap(), Map.copyOf(groups), next.customBlocks(), next.customTools());
         return new VeinminerScreen(lastScreen, original, next, customSeen);
     }
 

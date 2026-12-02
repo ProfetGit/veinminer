@@ -66,10 +66,29 @@ public final class VeinminerSettings {
             Map<String, Boolean> groups = new java.util.HashMap<>(pending.groups());
             for (String gone : pending.customBlocks()) if (!entries.contains(gone)) groups.remove(gone);
             Config.Values c = pending.customBlocks(entries);
-            pending = new Config.Values(c.maxBlocks(), c.requireSneak(), c.drops(), c.durability(), c.diagonal(), c.animation(), c.feedback(), c.visitCap(), Map.copyOf(groups), c.customBlocks());
+            pending = new Config.Values(c.maxBlocks(), c.requireSneak(), c.drops(), c.durability(), c.diagonal(), c.animation(), c.feedback(), c.visitCap(), Map.copyOf(groups), c.customBlocks(), c.customTools());
             save(pending);
             Compat.setScreen(mc, parent);
         }));
+    }
+
+    private static void openToolPicker(Screen parent) {
+        if (remote()) return;
+        Minecraft mc = Minecraft.getInstance();
+        Compat.setScreen(mc, new ToolPickerScreen(parent, pending.customTools(), entries -> {
+            pending = pending.customTools(entries);
+            save(pending);
+            Compat.setScreen(mc, parent);
+        }));
+    }
+
+    private static String toolsNow() {
+        List<String> names = new ArrayList<>();
+        for (String entry : pending.customTools()) names.add(ToolIndex.label(entry));
+        if (names.isEmpty()) return t("setting.pick_tools.desc");
+        String list = String.join(", ", names);
+        if (list.length() > 90) list = list.substring(0, 87) + "...";
+        return I18n.get("veinminer.setting.pick_tools.desc.now", list);
     }
 
     private static int step(int blocks) {
@@ -173,6 +192,8 @@ public final class VeinminerSettings {
             groupNames.add(entry);
         }
         m.group(t("group.custom"), custom.toArray(new Setting[0]));
+
+        m.group(t("group.tools"), Setting.action("pick_tools", t("setting.pick_tools"), toolsNow(), t("setting.pick_tools.button"), VeinminerSettings::openToolPicker));
 
         List<Setting> ores = new ArrayList<>();
         for (String g : oreNames(customSeen)) {

@@ -11,6 +11,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 
@@ -108,6 +109,14 @@ final class Compat {
         return BuiltInRegistries.BLOCK.getTags();
 //?} else {
 /*        return BuiltInRegistries.BLOCK.getTags().map(com.mojang.datafixers.util.Pair::getSecond);
+*///?}
+    }
+
+    static Stream<HolderSet.Named<Item>> itemTags() {
+//? if >=1.21.2 {
+        return BuiltInRegistries.ITEM.getTags();
+//?} else {
+/*        return BuiltInRegistries.ITEM.getTags().map(com.mojang.datafixers.util.Pair::getSecond);
 *///?}
     }
 }

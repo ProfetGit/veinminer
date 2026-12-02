@@ -36,6 +36,7 @@ public final class Hooks {
 
     public static void serverStarted(MinecraftServer server) {
         Groups.invalidate();
+        Tools.invalidate();
         Groups.logReport();
         Migrate.start(server);
         Api.load(server);
@@ -71,6 +72,7 @@ public final class Hooks {
 
     public static void tagsReloaded() {
         Groups.invalidate();
+        Tools.invalidate();
     }
 
     public static void leave(ServerPlayer player) {

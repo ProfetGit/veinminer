@@ -20,54 +20,59 @@ import java.util.TreeMap;
  */
 public final class Config {
     public record Values(int maxBlocks, boolean requireSneak, int drops, boolean durability, boolean diagonal, boolean animation,
-                         boolean feedback, int visitCap, Map<String, Boolean> groups, List<String> customBlocks) {
-        public static final Values DEFAULTS = new Values(64, true, 0, true, true, true, true, 4096, Map.of(), List.of());
+                         boolean feedback, int visitCap, Map<String, Boolean> groups, List<String> customBlocks, List<String> customTools) {
+        public static final Values DEFAULTS = new Values(64, true, 0, true, true, true, true, 4096, Map.of(), List.of(), List.of());
 
         public boolean groupOn(String group) {
             return groups.getOrDefault(group, GroupData.defaultOn(group));
         }
 
         public Values maxBlocks(int v) {
-            return new Values(v, requireSneak, drops, durability, diagonal, animation, feedback, visitCap, groups, customBlocks);
+            return new Values(v, requireSneak, drops, durability, diagonal, animation, feedback, visitCap, groups, customBlocks, customTools);
         }
 
         public Values requireSneak(boolean v) {
-            return new Values(maxBlocks, v, drops, durability, diagonal, animation, feedback, visitCap, groups, customBlocks);
+            return new Values(maxBlocks, v, drops, durability, diagonal, animation, feedback, visitCap, groups, customBlocks, customTools);
         }
 
         public Values durability(boolean v) {
-            return new Values(maxBlocks, requireSneak, drops, v, diagonal, animation, feedback, visitCap, groups, customBlocks);
+            return new Values(maxBlocks, requireSneak, drops, v, diagonal, animation, feedback, visitCap, groups, customBlocks, customTools);
         }
 
         public Values diagonal(boolean v) {
-            return new Values(maxBlocks, requireSneak, drops, durability, v, animation, feedback, visitCap, groups, customBlocks);
+            return new Values(maxBlocks, requireSneak, drops, durability, v, animation, feedback, visitCap, groups, customBlocks, customTools);
         }
 
         public Values feedback(boolean v) {
-            return new Values(maxBlocks, requireSneak, drops, durability, diagonal, animation, v, visitCap, groups, customBlocks);
+            return new Values(maxBlocks, requireSneak, drops, durability, diagonal, animation, v, visitCap, groups, customBlocks, customTools);
         }
 
         public Values visitCap(int v) {
-            return new Values(maxBlocks, requireSneak, drops, durability, diagonal, animation, feedback, v, groups, customBlocks);
+            return new Values(maxBlocks, requireSneak, drops, durability, diagonal, animation, feedback, v, groups, customBlocks, customTools);
         }
 
         public Values drops(int v) {
-            return new Values(maxBlocks, requireSneak, v, durability, diagonal, animation, feedback, visitCap, groups, customBlocks);
+            return new Values(maxBlocks, requireSneak, v, durability, diagonal, animation, feedback, visitCap, groups, customBlocks, customTools);
         }
 
         public Values animation(boolean v) {
-            return new Values(maxBlocks, requireSneak, drops, durability, diagonal, v, feedback, visitCap, groups, customBlocks);
+            return new Values(maxBlocks, requireSneak, drops, durability, diagonal, v, feedback, visitCap, groups, customBlocks, customTools);
         }
 
         /** Entries of {@code custom_blocks}: block ids ({@code minecraft:netherrack}) and block tags ({@code #minecraft:logs}). */
         public Values customBlocks(List<String> v) {
-            return new Values(maxBlocks, requireSneak, drops, durability, diagonal, animation, feedback, visitCap, groups, List.copyOf(v));
+            return new Values(maxBlocks, requireSneak, drops, durability, diagonal, animation, feedback, visitCap, groups, List.copyOf(v), customTools);
+        }
+
+        /** Entries of {@code custom_tools}: item ids ({@code minecraft:copper_pickaxe}) and item tags ({@code #c:tools/pickaxe}). */
+        public Values customTools(List<String> v) {
+            return new Values(maxBlocks, requireSneak, drops, durability, diagonal, animation, feedback, visitCap, groups, customBlocks, List.copyOf(v));
         }
 
         public Values group(String name, boolean on) {
             Map<String, Boolean> g = new HashMap<>(groups);
             g.put(name, on);
-            return new Values(maxBlocks, requireSneak, drops, durability, diagonal, animation, feedback, visitCap, Map.copyOf(g), customBlocks);
+            return new Values(maxBlocks, requireSneak, drops, durability, diagonal, animation, feedback, visitCap, Map.copyOf(g), customBlocks, customTools);
         }
     }
 
@@ -130,6 +135,8 @@ public final class Config {
           "visit_cap": 4096,
           // Your own blocks: block ids ("minecraft:netherrack") or block tags ("#minecraft:logs"); each entry is a group of its own
           "custom_blocks": [],
+          // Your own tools: item ids ("minecraft:copper_pickaxe") or item tags ("#c:tools/pickaxe") that start a vein like a pickaxe
+          "custom_tools": [],
           // Switch a group on or off: "tin": false, "dirt": true. Groups missing here use their default: ores on; dirt, sand, gravel, clay off
           "groups": {}
         }
@@ -154,6 +161,9 @@ public final class Config {
         StringBuilder custom = new StringBuilder();
         for (String c : v.customBlocks()) custom.append(custom.length() == 0 ? "" : ", ").append(new com.google.gson.JsonPrimitive(c));
         t = t.replace("\"custom_blocks\": []", "\"custom_blocks\": [" + custom + "]");
+        StringBuilder tools = new StringBuilder();
+        for (String c : v.customTools()) tools.append(tools.length() == 0 ? "" : ", ").append(new com.google.gson.JsonPrimitive(c));
+        t = t.replace("\"custom_tools\": []", "\"custom_tools\": [" + tools + "]");
         return t.replace("\"groups\": {}", "\"groups\": {" + groups + "}");
     }
 
@@ -180,6 +190,7 @@ public final class Config {
 
     private static void swap(Values next) {
         if (!next.customBlocks().equals(values.customBlocks())) Groups.invalidate();
+        if (!next.customTools().equals(values.customTools())) Tools.invalidate();
         values = next;
     }
 
@@ -267,18 +278,19 @@ public final class Config {
             bool(o, "feedback", d.feedback()),
             number(o, "visit_cap", d.visitCap(), 64, 65536),
             Map.copyOf(groups),
-            customBlocks(o));
+            entries(o, "custom_blocks", "block id"),
+            entries(o, "custom_tools", "item id"));
     }
 
-    private static List<String> customBlocks(JsonObject o) {
-        if (!o.has("custom_blocks") || !o.get("custom_blocks").isJsonArray()) return List.of();
+    private static List<String> entries(JsonObject o, String key, String what) {
+        if (!o.has(key) || !o.get(key).isJsonArray()) return List.of();
         List<String> out = new java.util.ArrayList<>();
-        for (JsonElement e : o.getAsJsonArray("custom_blocks")) {
+        for (JsonElement e : o.getAsJsonArray(key)) {
             if (e.isJsonPrimitive() && e.getAsJsonPrimitive().isString() && !e.getAsString().isBlank()) {
                 String c = e.getAsString().trim();
                 if (!out.contains(c)) out.add(c);
             } else {
-                Veinminer.LOG.warn("Veinminer: config custom_blocks entry {} is not a block id or #tag, ignored", e);
+                Veinminer.LOG.warn("Veinminer: config {} entry {} is not a {} or #tag, ignored", key, e, what);
             }
         }
         return List.copyOf(out);

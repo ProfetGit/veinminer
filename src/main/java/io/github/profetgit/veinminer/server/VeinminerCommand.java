@@ -11,13 +11,14 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import java.util.ArrayList;
 import java.util.List;
 
-/** {@code /veinminer} (toggle yourself, saved), {@code status}, and {@code reload}, {@code set}, {@code add}, {@code remove} and {@code tune} (level 2). */
+/** {@code /veinminer} (toggle yourself, saved), {@code status}, and {@code reload}, {@code set}, {@code add}, {@code remove}, {@code tool} and {@code tune} (level 2). */
 public final class VeinminerCommand {
     private VeinminerCommand() {}
 
@@ -32,6 +33,7 @@ public final class VeinminerCommand {
             }))
             .then(add())
             .then(remove())
+            .then(tool())
             .then(set())
             .then(tune()));
     }
@@ -142,6 +144,87 @@ public final class VeinminerCommand {
         return 1;
     }
 
+    private static LiteralArgumentBuilder<CommandSourceStack> tool() {
+        return Commands.literal("tool").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+            .then(Commands.literal("add")
+                .executes(c -> addHeld(c.getSource()))
+                .then(Commands.argument("entry", StringArgumentType.greedyString())
+                    .suggests((c, b) -> {
+                        List<String> all = new ArrayList<>();
+                        for (var id : BuiltInRegistries.ITEM.keySet()) all.add(id.toString());
+                        all.addAll(Tools.tagNames());
+                        return SharedSuggestionProvider.suggest(all, b);
+                    })
+                    .executes(c -> addTool(c.getSource(), StringArgumentType.getString(c, "entry")))))
+            .then(Commands.literal("remove")
+                .then(Commands.argument("entry", StringArgumentType.greedyString())
+                    .suggests((c, b) -> SharedSuggestionProvider.suggest(Config.get().customTools(), b))
+                    .executes(c -> removeTool(c.getSource(), StringArgumentType.getString(c, "entry")))));
+    }
+
+    private static int addHeld(CommandSourceStack src) {
+        ServerPlayer player = src.getPlayer();
+        if (player == null) {
+            src.sendFailure(Component.literal("Only a player can add the item they hold; name an item or #tag instead"));
+            return 0;
+        }
+        ItemStack held = player.getMainHandItem();
+        if (held.isEmpty()) {
+            src.sendFailure(Component.literal("Hold the tool in your main hand, or name an item or #tag"));
+            return 0;
+        }
+        return addTool(src, BuiltInRegistries.ITEM.getKey(held.getItem()).toString());
+    }
+
+    private static int addTool(CommandSourceStack src, String entry) {
+        String norm = Tools.normalize(entry);
+        if (norm == null) {
+            src.sendFailure(Component.literal("\"" + entry.trim() + "\" is not an item id or #tag"));
+            return 0;
+        }
+        if (!Tools.exists(norm)) {
+            src.sendFailure(Component.literal("No item or tag " + norm + " is installed"));
+            return 0;
+        }
+        List<String> list = new ArrayList<>(Config.get().customTools());
+        if (list.contains(norm)) {
+            src.sendFailure(Component.literal(norm + " is already on your tool list"));
+            return 0;
+        }
+        list.add(norm);
+        String err = Config.save(Config.get().customTools(list));
+        if (err != null) {
+            src.sendFailure(Component.literal(err));
+            return 0;
+        }
+        src.sendSuccess(() -> Component.literal("Veinminer: " + norm + " now starts veins"), true);
+        return 1;
+    }
+
+    private static int removeTool(CommandSourceStack src, String entry) {
+        List<String> list = new ArrayList<>(Config.get().customTools());
+        String found = list.contains(entry.trim()) ? entry.trim() : null;
+        if (found == null) {
+            String norm = Tools.normalize(entry);
+            if (norm != null) {
+                for (String e : list) if (norm.equals(Tools.normalize(e))) found = e;
+            }
+        }
+        if (found == null) {
+            src.sendFailure(Component.literal(entry.trim() + " is not on the tool list"));
+            return 0;
+        }
+        list.remove(found);
+        String err = Config.save(Config.get().customTools(list));
+        if (err != null) {
+            src.sendFailure(Component.literal(err));
+            return 0;
+        }
+        String removed = found;
+        src.sendSuccess(() -> Component.literal("Veinminer: " + removed + " no longer starts veins"), true);
+        return 1;
+    }
+
     private static LiteralArgumentBuilder<CommandSourceStack> tune() {
         LiteralArgumentBuilder<CommandSourceStack> tune = Commands.literal("tune").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
             .executes(c -> {
@@ -180,6 +263,9 @@ public final class VeinminerCommand {
         List<String> mine = new ArrayList<>();
         for (String e : v.customBlocks()) mine.add(Groups.resolve(e) == null ? e + " (not installed, skipped)" : e);
         src.sendSuccess(() -> Component.literal("custom blocks: " + (mine.isEmpty() ? "none" : String.join(", ", mine))), false);
+        List<String> tools = new ArrayList<>();
+        for (String e : v.customTools()) tools.add(Tools.unknown().contains(e) ? e + " (not installed, skipped)" : e);
+        src.sendSuccess(() -> Component.literal("custom tools: " + (tools.isEmpty() ? "none" : String.join(", ", tools))), false);
         return 1;
     }
 }

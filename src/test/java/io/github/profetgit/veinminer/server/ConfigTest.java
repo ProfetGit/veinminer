@@ -60,6 +60,16 @@ class ConfigTest {
     }
 
     @Test
+    void customToolsRoundTripAndParse() {
+        Config.Values v = D.customTools(java.util.List.of("minecraft:stick", "#c:tools/pickaxe", "mymod:odd\"name"));
+        Config.Values back = Config.parse(JsonParser.parseString(Config.render(v)).getAsJsonObject());
+        assertEquals(v, back);
+        Config.Values parsed = Config.parse(JsonParser.parseString("{\"custom_tools\": [\"a:b\", \" a:b \", 5, \"\"]}").getAsJsonObject());
+        assertEquals(java.util.List.of("a:b"), parsed.customTools());
+        assertTrue(Config.parse(JsonParser.parseString("{\"custom_tools\": \"x\"}").getAsJsonObject()).customTools().isEmpty());
+    }
+
+    @Test
     void customBlocksParseDropsDuplicatesAndNonStrings() {
         Config.Values v = Config.parse(JsonParser.parseString("{\"custom_blocks\": [\"a:b\", \" a:b \", 5, \"\", \"#c:d\"]}").getAsJsonObject());
         assertEquals(java.util.List.of("a:b", "#c:d"), v.customBlocks());
