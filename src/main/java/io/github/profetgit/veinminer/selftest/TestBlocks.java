@@ -10,6 +10,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+//? if >=1.20.5
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
@@ -40,13 +42,16 @@ public final class TestBlocks {
     public static int customBreaks;
     public static final Item CUSTOM_BONUS = Items.AMETHYST_SHARD;
     static BlockEntityType<TestBe> beType;
+//? if <1.20.5 {
+/*    private static Item pickaxe;
+*///?}
 
     private TestBlocks() {}
 
     public static boolean wanted() {
         if (System.getProperty("veinminer.selftest") == null) return false;
         String scene = System.getProperty("veinminer.selftest.scene", "all");
-        return scene.equals("all") || scene.contains("modded") || scene.contains("groups") || scene.contains("blockentity") || scene.contains("chainview") || scene.contains("enchanted");
+        return scene.equals("all") || scene.contains("modded") || scene.contains("groups") || scene.contains("blockentity") || scene.contains("chainview") || scene.contains("enchanted") || scene.contains("tools");
     }
 
     public static void register() {
@@ -74,6 +79,21 @@ public final class TestBlocks {
             ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, e.getKey().identifier());
             sink.accept(itemKey, new BlockItem(e.getValue(), new Item.Properties().setId(itemKey).useBlockDescriptionPrefix()));
         }
+//? if <1.20.5 {
+/*        pickaxe = new net.minecraft.world.item.PickaxeItem(net.minecraft.world.item.Tiers.IRON, 1, -2.8f, new Item.Properties()) {};
+        sink.accept(ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Veinminer.ID, "test_pickaxe")), pickaxe);
+*///?}
+    }
+
+    /** A pickaxe as a mod without pickaxe tags ships it: it mines like an iron one and is in no item tag. */
+    static ItemStack moddedPickaxe() {
+//? if <1.20.5 {
+/*        return new ItemStack(pickaxe);
+*///?} else {
+        ItemStack stack = new ItemStack(Items.STICK);
+        stack.set(DataComponents.TOOL, new ItemStack(Items.IRON_PICKAXE).get(DataComponents.TOOL));
+        return stack;
+//?}
     }
 
     public static void registerEntityTypes(BiConsumer<ResourceKey<BlockEntityType<?>>, BlockEntityType<?>> sink) {

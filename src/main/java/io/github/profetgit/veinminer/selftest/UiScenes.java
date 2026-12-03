@@ -41,7 +41,7 @@ final class UiScenes {
             })
             .waitTicks(30)
             .check("ui: fonts, sprites, icon and language load", mc -> {
-                for (String path : new String[] {"profet_settings:font/tiny5.ttf", "profet_settings:textures/gui/sprites/golem.png", "veinminer:icon.png"}) {
+                for (String path : new String[] {"profet_settings:font/five.ttf", "profet_settings:textures/gui/sprites/golem.png", "veinminer:icon.png"}) {
                     if (mc.getResourceManager().getResource(Identifier.tryParse(path)).isEmpty()) return "missing " + path;
                 }
                 for (String key : new String[] {"profet_settings.ui.done", "veinminer.setting.max_blocks", "veinminer.preset.everything"}) {

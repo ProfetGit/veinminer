@@ -2,6 +2,7 @@ package io.github.profetgit.veinminer.selftest;
 
 import com.google.gson.JsonParser;
 import io.github.profetgit.veinminer.server.Config;
+import io.github.profetgit.veinminer.server.Hooks;
 import io.github.profetgit.veinminer.server.Tools;
 import io.github.profetgit.veinminer.server.Vein;
 import java.lang.reflect.Method;
@@ -10,6 +11,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -82,6 +84,7 @@ final class ToolsScene {
         Rig.check("tools: the file keeps unknown entries", Config.get().customTools().size() == 5, Config.get().customTools().toString());
 
         coal();
+        pickaxes();
         commands(server);
         Config.save(Config.Values.DEFAULTS);
         Config.use(Rig.PLAIN);
@@ -112,6 +115,25 @@ final class ToolsScene {
             Rig.eq("coal: a golden hoe, " + (listed ? "listed" : "unlisted") + ", is not the right tool for coal: one block", 1, Rig.air(blob));
             Rig.grab();
         }
+    }
+
+    private static void pickaxes() {
+        ItemStack modded = TestBlocks.moddedPickaxe();
+        Rig.check("modded pickaxe: not in #veinminer:tools", !modded.is(Hooks.TOOLS), modded.toString());
+        veins("a modded pickaxe in no pickaxe tag", modded, 27);
+        for (var item : new Item[]{Items.WOODEN_PICKAXE, Items.STONE_PICKAXE, Items.IRON_PICKAXE, Items.GOLDEN_PICKAXE, Items.DIAMOND_PICKAXE, Items.NETHERITE_PICKAXE}) {
+            veins(new ItemStack(item).getHoverName().getString(), new ItemStack(item), 27);
+        }
+        veins("an iron axe", new ItemStack(Items.IRON_AXE), 1);
+    }
+
+    private static void veins(String name, ItemStack tool, int expected) {
+        reset(Rig.PLAIN);
+        Rig.hold(tool);
+        List<BlockPos> blob = Rig.cube(3, 1, 2, 3, 3, 3, Blocks.COAL_ORE);
+        Rig.strike(blob.get(0), true);
+        Rig.eq("coal: " + name + ", blocks gone", expected, Rig.air(blob));
+        Rig.grab();
     }
 
     private static void commands(MinecraftServer s) {

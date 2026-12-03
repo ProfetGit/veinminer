@@ -11,6 +11,7 @@ final class Scenarios {
         String only = System.getProperty("veinminer.selftest.scene", "all");
         if (ScreenScene.wanted(only)) ScreenScene.title(s);
         if (UiScenes.wanted(only)) UiScenes.title(s);
+        if (ConfigButtonScene.wanted(only)) ConfigButtonScene.title(s);
         s.run(mc -> TestCompat.createWorld(mc, "veinminertest-" + System.currentTimeMillis()))
             .until("world to load", 2400, mc -> mc.player != null && mc.level != null && TestCompat.screen(mc) == null)
             .waitTicks(40)
@@ -19,6 +20,7 @@ final class Scenarios {
         if (ScreenScene.wanted(only)) ScreenScene.world(s);
         if (ScreenScene.pickerWanted(only)) ScreenScene.picker(s);
         if (UiScenes.wanted(only)) UiScenes.world(s);
+        if (ConfigButtonScene.wanted(only)) ConfigButtonScene.world(s);
         if (PreviewScenes.wanted(only)) PreviewScenes.world(s);
         if (only.equals("all") || only.contains("modded")) s.server(Modded::run);
         if (only.equals("all") || only.contains("fair")) s.server(Fair::run);

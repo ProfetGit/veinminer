@@ -126,6 +126,16 @@
   },
   "shader_options": "GLOWING_ORE_MASTER=2\n",
   "addons": {
+    "modmenu": {
+      "profile": {
+        "26.3": "/home/emppu/.cache/studio/addons/modmenu-26.3",
+        "1.21.1": "/home/emppu/.cache/studio/addons/modmenu-1.21.1",
+        "1.20.1": "/home/emppu/.cache/studio/addons/modmenu-1.20.1"
+      },
+      "mods": [
+        "modmenu-*.jar"
+      ]
+    },
     "shaders": {
       "profile": {
         "26.3": "Fabric 26.3"
@@ -171,7 +181,7 @@
     "iris-neoforge": {
       "profile": {
         "1.21.11": "/home/emppu/.cache/studio/addons/iris-neoforge-1.21.11",
-        "1.21.1": "/home/emppu/.cache/studio/addons/iris-1.21.1"
+        "1.21.1": "/home/emppu/.cache/studio/addons/iris-neoforge-1.21.1"
       },
       "mods": [
         "sodium-*.jar",
@@ -188,6 +198,14 @@
         "oculus-*.jar"
       ],
       "shaders": true
+    },
+    "timber": {
+      "profile": {
+        "1.21.1": "/home/emppu/.cache/studio/addons/timber-1.21.1"
+      },
+      "mods": [
+        "vanilla_timber-*.jar"
+      ]
     },
     "iris": {
       "profile": {

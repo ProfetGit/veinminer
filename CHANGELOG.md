@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.3.10 — 2026-12-03
+
+### Changed
+- No more report pop-up after a crash. Bugs are reported with the Report bug button in the settings.
+
 ## 2.3.9 — 2026-12-03
 
 ### Changed
