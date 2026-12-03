@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.3.9 — 2026-12-03
+
+### Changed
+- **Blocks in the chain look like the real block.** A block waiting for its turn is the real block itself, and the moment it starts moving it keeps the same colour, light and shading, then picks up the light around it as it flies. On every supported Minecraft version, plain and with shaders.
+- **Minecraft 1.20.1 has the small swirl puffs of newer versions** when blocks pop, instead of the large smoke puffs. Players without the mod on a server still see the old puff.
+
+### Fixed
+- **No more colour change with a shader pack on Minecraft 26.1.2, 1.21.11, 1.21.1 and 1.20.1** (tested with Complementary).
+- No black faces or stray shadows on blocks that pop out of a vein.
+- Glowing ores keep their glow while popping on Minecraft 1.21.1 with shaders.
+
 ## 2.2.2 — 2026-12-02
 
 ### Fixed

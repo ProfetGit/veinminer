@@ -27,7 +27,7 @@ import net.minecraft.world.phys.Vec3;
  * stand-ins under the same camera and write {@code scene.json} (camera and swapped faces) for {@code dev/colorpop.py faces}.
  */
 final class ChainView {
-    static final String[] SUBJECTS = {"small", "cave", "modded", "glow", "still", "stilldown", "stillturf", "goldcube"};
+    static final String[] SUBJECTS = {"small", "cave", "modded", "glow", "still", "stilldown", "stillturf", "goldcube", "board", "veinam", "veinpm", "veinfar", "veinsolo", "veinangle"};
     private static int VEIN = 30;
 
     static void vein(int n) {
@@ -54,13 +54,21 @@ final class ChainView {
         Config.use(Config.Values.DEFAULTS);
         Tune.reset();
         started = false;
-        still = subject.startsWith("still") || subject.equals("goldcube");
+        still = subject.startsWith("still") || subject.equals("goldcube") || subject.equals("board");
         subject0 = subject;
         swapped = false;
-        command("time set noon");
-        command("weather clear");
+        // rules first: "time set" sends the clock with the paused rate, otherwise the client's clock runs on until the next sync
+//? if >=1.21.11 {
         command("gamerule advance_time false");
         command("gamerule advance_weather false");
+//?} else {
+        /*command("gamerule doDaylightCycle false");
+        command("gamerule doWeatherCycle false");
+*///?}
+        command("time set " + (subject.equals("veinam") || subject.equals("veinfar") || subject.equals("veinsolo") ? "4800" : subject.equals("veinpm") || subject.equals("veinangle") ? "7200" : "noon"));
+        command("weather clear");
+        Rig.level.setRainLevel(0f);
+        Rig.level.setThunderLevel(0f);
         Vec3 cam;
         Vec3 aim;
         switch (subject) {
@@ -95,6 +103,58 @@ final class ChainView {
                     aim = new Vec3(5.5, 0.5, 7.0);
                 }
             }
+            case "board" -> {
+                // colour parity board: eight kinds of block on a floor against a wall, the left half in the sun, the right half
+                // under a roof lit by a torch; every block is swapped for its resting stand-in at once
+                Rig.cube(0, 0, 0, 14, 1, 10, Blocks.STONE);
+                Rig.cube(0, 1, 0, 14, 6, 2, Blocks.STONE);
+                Rig.cube(7, 5, 0, 7, 1, 10, Blocks.STONE);
+                // an invisible light, not a torch: torch flames and smoke are random particles, and the pixel check needs still frames
+                Rig.set(Rig.at(11, 3, 2), Blocks.LIGHT.defaultBlockState().setValue(net.minecraft.world.level.block.LightBlock.LEVEL, 14));
+                BlockState[] kinds = {Blocks.STONE.defaultBlockState(), Blocks.GRASS_BLOCK.defaultBlockState(),
+                    Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true),
+                    Blocks.OAK_LOG.defaultBlockState().setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, Direction.Axis.X),
+                    Blocks.GOLD_ORE.defaultBlockState(), Blocks.DIAMOND_ORE.defaultBlockState(), Blocks.GLASS.defaultBlockState(),
+                    Blocks.OAK_PLANKS.defaultBlockState()};
+                cells = new ArrayList<>();
+                for (int i = 0; i < kinds.length; i++) {
+                    Rig.set(Rig.at(2 + i, 1, 2), kinds[i]);
+                    Rig.set(Rig.at(2 + i, 2, 2), kinds[kinds.length - 1 - i]);
+                    cells.add(Rig.at(2 + i, 1, 2));
+                    cells.add(Rig.at(2 + i, 2, 2));
+                }
+                ore = Blocks.STONE;
+                drop = Items.COBBLESTONE;
+                cam = new Vec3(10.5, 1, 7.5);
+                aim = new Vec3(5.5, 1.6, 2.5);
+            }
+            case "veinam", "veinpm", "veinfar", "veinsolo", "veinangle" -> {
+                // the director's clip: noon, facing due north, eyes level with the vein; the struck ore has another ore right behind it
+                backdrop(Blocks.GRASS_BLOCK);
+                ore = Blocks.IRON_ORE;
+                drop = Items.RAW_IRON;
+                // the struck ore (5,2,4) has plain stone right behind it
+                List<BlockPos> wide = blob(5.5, 2.5, 3.2, VEIN + 1, List.of(Rig.at(5, 2, 3)));
+                cells = new ArrayList<>(wide.subList(0, VEIN));
+                if (!cells.contains(Rig.at(5, 2, 4))) {
+                    cells.remove(cells.size() - 1);
+                    cells.add(0, Rig.at(5, 2, 4));
+                }
+                cam = new Vec3(5.5, 1, 8.5);
+                if (subject.equals("veinfar")) {
+                    // out of mining reach (4.5): the vein is struck from the server, the player stands 8.5 blocks off
+                    Rig.cube(0, 0, 12, 12, 1, 4, Blocks.GRASS_BLOCK);
+                    cam = new Vec3(5.5, 1, 13.5);
+                }
+                aim = new Vec3(5.5, 2.6, 0);
+                if (subject.equals("veinangle")) {
+                    // out of reach and off to the side: about 9.5 blocks away, looking at the vein at an angle
+                    Rig.cube(0, 0, 12, 16, 1, 4, Blocks.GRASS_BLOCK);
+                    Rig.cube(12, 0, 5, 4, 1, 7, Blocks.GRASS_BLOCK);
+                    cam = new Vec3(11.5, 1, 12.5);
+                    aim = new Vec3(5.5, 2.6, 4.5);
+                }
+            }
             case "modded" -> {
                 backdrop(Blocks.GRASS_BLOCK);
                 cells = blob(7.0, 3.5, 3.0);
@@ -115,7 +175,7 @@ final class ChainView {
             }
         }
         if (subject.equals("still")) ore = Blocks.COPPER_ORE;
-        if (!subject.equals("modded")) for (BlockPos p : cells) Rig.set(p, ore.defaultBlockState());
+        if (!subject.equals("modded") && !subject.equals("board")) for (BlockPos p : cells) Rig.set(p, ore.defaultBlockState());
         // block-display stand-ins: tinted, layered and plain ground blocks
         if (subject.equals("stillturf")) {
             Block[] ground = {Blocks.GRASS_BLOCK, Blocks.CLAY, Blocks.DIRT, Blocks.PODZOL};
@@ -129,6 +189,14 @@ final class ChainView {
         Vec3 d = b.add(aim).subtract(eye);
         yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
         pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)));
+        if (subject.startsWith("vein") && !subject.equals("veinangle")) {
+            yaw = 180f;
+            pitch = 0f;
+        }
+        // the server's own rotation too, or its next position sync nudges the camera mid-capture (a whole-frame change)
+        Rig.player.setYRot(yaw);
+        Rig.player.setXRot(pitch);
+        Rig.player.setYHeadRot(yaw);
     }
 
     /** A stone wall (z 0-4) with a floor of {@code floor} in front of it and nothing above: daylight on the vein. */
@@ -167,6 +235,32 @@ final class ChainView {
     }
 
     static void aim(Minecraft mc) {
+        if (subject0.equals("board")) {
+            // deterministic frames for parity.py --exact: no cloud drift, no random block-light flicker
+            mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
+            io.github.profetgit.blocklook.Fixture.still(true);
+            // a stray mouse event turned the camera once mid-capture: let go of the mouse
+            mc.mouseHandler.releaseMouse();
+            io.github.profetgit.veinminer.Veinminer.LOG.info("board still: rain {} thunder {}", mc.level.getRainLevel(1f), mc.level.getThunderLevel(1f));
+//? if >=26.3 {
+            io.github.profetgit.veinminer.Veinminer.LOG.info("board still: client clock {} server clock {} advance_time {}", mc.level.getOverworldClockTime(),
+                Rig.level.getOverworldClockTime(), Rig.server.getGlobalGameRules().get(net.minecraft.world.level.gamerules.GameRules.ADVANCE_TIME));
+//?}
+            // the vignette eases toward the light at the eyes by 1 % a tick after the teleport: brightness steps for ~20 s
+            net.minecraft.core.BlockPos at = net.minecraft.core.BlockPos.containing(mc.player.getX(), mc.player.getEyeY(), mc.player.getZ());
+//? if >=26.1 {
+            float lit = net.minecraft.client.renderer.Lightmap.getBrightness(mc.level.dimensionType(), mc.level.getMaxLocalRawBrightness(at));
+//?} else {
+            /*float lit = net.minecraft.client.renderer.LightTexture.getBrightness(mc.level.dimensionType(), mc.level.getMaxLocalRawBrightness(at));
+*///?}
+//? if >=26.2 {
+            mc.gui.hud.vignetteBrightness = net.minecraft.util.Mth.clamp(1f - lit, 0f, 1f);
+//?} else {
+            /*mc.gui.vignetteBrightness = net.minecraft.util.Mth.clamp(1f - lit, 0f, 1f);
+*///?}
+            mc.level.setRainLevel(0f);
+            mc.level.setThunderLevel(0f);
+        }
         mc.player.setYRot(yaw);
         mc.player.setXRot(pitch);
         mc.player.yRotO = yaw;
@@ -185,7 +279,10 @@ final class ChainView {
                 }
                 server.execute(() -> {
                     List<BlockPos> front = cells.stream()
-                        .filter(p -> subject0.equals("stilldown") || subject0.equals("goldcube") || p.getZ() == Rig.base.getZ() + 4).toList();
+                        .filter(p -> subject0.equals("stilldown") || subject0.equals("goldcube") || subject0.equals("board") || p.getZ() == Rig.base.getZ() + 4).toList();
+//? if >=26.3 {
+                    io.github.profetgit.veinminer.Veinminer.LOG.info("board swap: server clock {}", Rig.level.getOverworldClockTime());
+//?}
                     SelfTest.writeFrameFile(subject0, "scene.json", scene(front));
                     resting = front.size();
                     for (BlockPos p : front) {
@@ -203,7 +300,12 @@ final class ChainView {
         }
         BlockPos hit = cells.stream().filter(p -> p.getZ() == Rig.base.getZ() + 4)
             .min(Comparator.comparingDouble(p -> p.distToCenterSqr(eye))).orElse(cells.get(0));
-        Rig.strike(hit, true);
+        // veinsolo: the plain game's own break of the same block (no sneak, so no vein), the light reference for the hole
+        Rig.strike(hit, !subject0.equals("veinsolo"));
+        if (subject0.equals("veinsolo")) {
+            started = true;
+            return;
+        }
         Rig.check("chainview: chain started", Chain.count() == 1, "chains " + Chain.count() + " struck " + hit);
         started = true;
     }
@@ -216,7 +318,8 @@ final class ChainView {
             BlockPos r = p.subtract(Rig.base);
             for (Direction d : Direction.values()) {
                 if (Rig.level.getBlockState(p.relative(d)).canOcclude()) continue;
-                faces.add(String.format("[%d,%d,%d,\"%s\"]", r.getX(), r.getY(), r.getZ(), d.getName()));
+                faces.add(String.format("[%d,%d,%d,\"%s\",\"%s\"]", r.getX(), r.getY(), r.getZ(), d.getName(),
+                    net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(Rig.level.getBlockState(p).getBlock()).getPath()));
             }
         }
         return String.format(java.util.Locale.ROOT, "{\"eye\":[%f,%f,%f],\"yaw\":%f,\"pitch\":%f,\"shaders\":%b,\"faces\":[%s]}%n",

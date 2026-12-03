@@ -93,7 +93,7 @@ def faces(d, overlay=None, fov=70.0, n=30):
     up = np.cross(right, fwd)
     focal = h / 2 / math.tan(math.radians(fov) / 2)
     polys = []
-    for x, y, z, name in sc["faces"]:
+    for x, y, z, name, *_ in sc["faces"]:
         axis, side = FACES[name]
         others = [i for i in range(3) if i != axis]
         corners = []

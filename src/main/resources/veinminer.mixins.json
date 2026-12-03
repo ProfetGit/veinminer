@@ -6,6 +6,8 @@
   "client": [
     "BlockDisplayRendererMixin",
     "BlockDisplayStateMixin",
+    "DisplayHoldMixin",
+    "GustMixin",
     "ItemDisplayRendererMixin",
     "ItemDisplayStateMixin",
     "MinecraftMixin",

@@ -40,6 +40,8 @@ jarJar.enable()
 
 dependencies {
     minecraft 'net.minecraftforge:forge:1.21.1-52.1.16'
+    compileOnly(annotationProcessor('io.github.llamalad7:mixinextras-common:0.4.1'))
+    implementation(jarJar('io.github.llamalad7:mixinextras-forge:0.4.1')) { jarJar.ranged(it, '[0.4.1,)') }
 }
 
 def generated = file('../versions/1.21.1-fabric/build/generated/legacy/main/java')
@@ -91,3 +93,5 @@ tasks.register('publishForTests', Copy) {
 // The shared Profet settings screen, nested in the jar (tools/ProfetSettings/STATUS.md)
 ext.profetMc = '1.21.1'
 apply from: '../../../tools/ProfetSettings/mod/consumer-fg6.gradle'
+ext.blockLookMc = '1.21.1'
+apply from: '../../../tools/BlockLook/mod/consumer-fg6.gradle'

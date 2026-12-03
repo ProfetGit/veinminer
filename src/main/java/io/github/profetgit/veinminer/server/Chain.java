@@ -344,7 +344,10 @@ public final class Chain {
 
     private void prep(Node n) {
         if (!Vein.loaded(level, n.pos)) return;
-        BlockState st = level.getBlockState(n.pos);
+        prep(n, level.getBlockState(n.pos));
+    }
+
+    private void prep(Node n, BlockState st) {
         if (!group.equals(Groups.of(st.getBlock()))) return;
         n.state = st;
         String cell = "0";
@@ -581,7 +584,11 @@ public final class Chain {
             if (age - n.turned != StandKeys.VANISH + SOUND_LAG) continue;
             Vec3 c = Vec3.atCenterOf(n.pos).add(n.offset[0] * 0.6, n.offset[1] * 0.6, n.offset[2] * 0.6);
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, n.state), c.x, c.y, c.z, 12, 0.2, 0.2, 0.2, 0);
+//? if >=1.20.5 {
             level.sendParticles(ParticleTypes.SMALL_GUST, c.x, c.y, c.z, 1, 0.15, 0.15, 0.15, 0);
+//?} else {
+            /*level.sendParticles(ParticleTypes.POOF, c.x, c.y, c.z, 1, 0.15, 0.15, 0.15, io.github.profetgit.veinminer.core.GustMark.SPEED);
+*///?}
             if (first == null) first = n;
         }
         if (first == null) return;

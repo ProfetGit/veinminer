@@ -27,7 +27,7 @@ public abstract class BlockDisplayRendererMixin {
     private void veinminer$moving(BlockDisplayEntityRenderState state, PoseStack poseStack, SubmitNodeCollector collector, int lightCoords,
                                   float progress, CallbackInfo ci) {
         if (state.renderState == null || !StandKeys.isMark(state.renderState.glowColorOverride())) return;
-        if (StandDraw.submit(((StandState) state).veinminer$block(), state.x, state.y, state.z, state.renderState.glowColorOverride(), false,
+        if (io.github.profetgit.veinminer.client.render.Stand.draw(((StandState) state).veinminer$block(), state.x, state.y, state.z, state.renderState.glowColorOverride(), false,
             poseStack, collector, state.outlineColor)) ci.cancel();
     }
 }
@@ -52,7 +52,9 @@ public abstract class BlockDisplayRendererMixin {
                                   MultiBufferSource buffers, int light, float progress, CallbackInfo ci) {
         Display.RenderState state = entity.renderState();
         if (state == null || !StandKeys.isMark(state.glowColorOverride())) return;
-        if (StandDraw.submit(block.blockState(), entity.getX(), entity.getY(), entity.getZ(), state.glowColorOverride(), false,
+        if (io.github.profetgit.veinminer.client.render.Stand.draw(block.blockState(), entity.getX(), entity.getY(), entity.getZ(), state.glowColorOverride(), false,
+            poseStack, buffers)
+            || StandDraw.submit(block.blockState(), entity.getX(), entity.getY(), entity.getZ(), state.glowColorOverride(), false,
             poseStack, buffers)) ci.cancel();
     }
 }

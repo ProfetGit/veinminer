@@ -50,6 +50,8 @@ final class Scenarios {
             }
         }
         if (only.contains("chainperf")) chainPerf(s);
+        if (ProbeScene.wanted(only, "probe-board")) ProbeScene.board(s);
+        if (ProbeScene.wanted(only, "probe-sweep")) ProbeScene.sweep(s, only);
         if (only.equals("all") || only.contains("groups")) {
             s.server(GroupsScene::run)
                 .server(GroupsScene::startReload)

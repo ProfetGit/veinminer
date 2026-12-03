@@ -154,6 +154,55 @@
       "mods": [
         "ImmersiveOres-*.jar"
       ]
+    },
+    "sodium": {
+      "profile": {
+        "26.3": "/home/emppu/.cache/studio/addons/sodium-26.3",
+        "26.2": "/home/emppu/.cache/studio/addons/sodium-26.2",
+        "26.1.2": "/home/emppu/.cache/studio/addons/sodium-26.1.2",
+        "1.21.11": "/home/emppu/.cache/studio/addons/sodium-1.21.11",
+        "1.21.1": "/home/emppu/.cache/studio/addons/sodium-fabric-1.21.1",
+        "1.20.1": "/home/emppu/.cache/studio/addons/sodium-1.20.1"
+      },
+      "mods": [
+        "sodium-*.jar"
+      ]
+    },
+    "iris-neoforge": {
+      "profile": {
+        "1.21.11": "/home/emppu/.cache/studio/addons/iris-neoforge-1.21.11",
+        "1.21.1": "/home/emppu/.cache/studio/addons/iris-1.21.1"
+      },
+      "mods": [
+        "sodium-*.jar",
+        "iris-*.jar"
+      ],
+      "shaders": true
+    },
+    "oculus": {
+      "profile": {
+        "1.20.1": "/home/emppu/.cache/studio/addons/oculus-1.20.1"
+      },
+      "mods": [
+        "embeddium-*.jar",
+        "oculus-*.jar"
+      ],
+      "shaders": true
+    },
+    "iris": {
+      "profile": {
+        "26.3": "/home/emppu/.cache/studio/addons/iris-26.3",
+        "26.2": "/home/emppu/.cache/studio/addons/iris-26.2",
+        "26.1.2": "/home/emppu/.cache/studio/addons/iris-26.1.2",
+        "1.21.11": "/home/emppu/.cache/studio/addons/iris-1.21.11",
+        "1.21.1": "/home/emppu/.cache/studio/addons/iris-fabric-1.21.1",
+        "1.20.1": "/home/emppu/.cache/studio/addons/iris-1.20.1"
+      },
+      "mods": [
+        "sodium-*.jar",
+        "iris-*.jar"
+      ],
+      "shaders": true
     }
   },
   "mp": {
@@ -255,5 +304,9 @@
         ]
       }
     }
+  },
+  "parity": {
+    "scene": "chainview-board",
+    "frames": "board"
   }
 }
