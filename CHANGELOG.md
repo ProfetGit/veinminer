@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.13 — 2026-12-05
+
+### Fixed
+- **Messages off now also silences the add-on note** ("Your pickaxe needs the Veinminer enchantment") that Enchanted Veinminer shows when you sneak-mine with an unenchanted pickaxe.
+- **That note is readable again on 1.21.1**, where it showed as a long line of code.
+
 ## 2.3.11 — 2026-12-05
 
 ### Fixed

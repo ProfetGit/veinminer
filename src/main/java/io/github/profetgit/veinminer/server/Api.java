@@ -116,9 +116,11 @@ public final class Api {
     /**
      * Shows a player whose vein an add-on vetoed the sentences add-ons put in {@code requires} (such as Enchanted
      * Veinminer's "Your pickaxe needs the Veinminer enchantment"), on the action bar and at most once a minute.
-     * Without it the vein just doesn't start and nothing says why. The server resolves the text from the storage.
+     * Without it the vein just doesn't start and nothing says why. The server resolves the text from the storage. The Messages
+     * setting turns it off. The path names each entry: before 1.21.5 they are JSON strings, and the list as one tag showed as raw code.
      */
     private static void hint(MinecraftServer server, ServerPlayer player, CommandSourceStack source) {
+        if (!Config.get().feedback()) return;
         if (!(server.getCommandStorage().get(META).get("requires") instanceof ListTag l) || l.isEmpty()) return;
         int now = server.getTickCount();
         Integer last = HINTED.get(player.getUUID());
@@ -127,6 +129,6 @@ public final class Api {
         // @s, not the uuid: title takes players only and a uuid selector counts as any entity, so that command never parses
         server.getCommands().performPrefixedCommand(source.withCallback((ok, result) -> {
             if (ok) hintRuns++;
-        }), "title @s actionbar {\"nbt\":\"requires\",\"storage\":\"" + META + "\",\"interpret\":true}");
+        }), "title @s actionbar {\"nbt\":\"requires[]\",\"storage\":\"" + META + "\",\"interpret\":true,\"separator\":\"\"}");
     }
 }

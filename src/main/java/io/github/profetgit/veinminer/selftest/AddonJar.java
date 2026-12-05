@@ -26,6 +26,10 @@ final class AddonJar {
         ItemStack enchanted = new ItemStack(Items.IRON_PICKAXE);
         enchanted.enchant(s.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(key), 1);
         int hints = Api.hintRuns();
+        Config.use(Rig.PLAIN.feedback(false));
+        Rig.eq("addon jar: messages off, plain pickaxe still breaks one block", 1, mine(new ItemStack(Items.IRON_PICKAXE)));
+        Rig.eq("addon jar: messages off, no hint", hints, Api.hintRuns());
+        Config.use(Rig.PLAIN);
         Rig.eq("addon jar: plain pickaxe breaks one block", 1, mine(new ItemStack(Items.IRON_PICKAXE)));
         Rig.eq("addon jar: the veto says what is missing", hints + 1, Api.hintRuns());
         mine(new ItemStack(Items.IRON_PICKAXE));

@@ -268,6 +268,9 @@ final class ChainView {
         mc.player.setYHeadRot(yaw);
     }
 
+    /** Scene {@code hintview}: an add-on stops the vein, so no chain is expected. */
+    static boolean vetoed;
+
     static void strike(MinecraftServer server) {
         if (still) {
             started = true;
@@ -306,7 +309,7 @@ final class ChainView {
             started = true;
             return;
         }
-        Rig.check("chainview: chain started", Chain.count() == 1, "chains " + Chain.count() + " struck " + hit);
+        if (!vetoed) Rig.check("chainview: chain started", Chain.count() == 1, "chains " + Chain.count() + " struck " + hit);
         started = true;
     }
 

@@ -227,6 +227,18 @@
         "iris-*.jar"
       ],
       "shaders": true
+    },
+    "evm": {
+      "profile": {
+        "26.3": "/home/emppu/Projects/Minecraft Datapacks/mods/Veinminer/dev/realmods/evm-26.3",
+        "26.2": "/home/emppu/Projects/Minecraft Datapacks/mods/Veinminer/dev/realmods/evm-26.2",
+        "26.1.2": "/home/emppu/Projects/Minecraft Datapacks/mods/Veinminer/dev/realmods/evm-26.1.2",
+        "1.21.11": "/home/emppu/Projects/Minecraft Datapacks/mods/Veinminer/dev/realmods/evm-1.21.11",
+        "1.21.1": "/home/emppu/Projects/Minecraft Datapacks/mods/Veinminer/dev/realmods/evm-1.21.1"
+      },
+      "mods": [
+        "EnchantedVeinminer-*.jar"
+      ]
     }
   },
   "mp": {

@@ -1,6 +1,7 @@
 package io.github.profetgit.veinminer.selftest;
 
 import io.github.profetgit.veinminer.platform.Platform;
+import io.github.profetgit.veinminer.server.Config;
 import java.util.List;
 
 final class Scenarios {
@@ -80,6 +81,8 @@ final class Scenarios {
         if (M4.want(only, "takeover")) s.server(TakeoverScene::run);
         if (List.of(only.split(",")).contains("jdt")) s.server(JdtScene::run);
         if (List.of(only.split(",")).contains("jdtview")) jdtView(s);
+        if (List.of(only.split(",")).contains("hintview")) hintView(s, false);
+        if (List.of(only.split(",")).contains("hintviewon")) hintView(s, true);
         if (M4.want(only, "lag")) s.server(Gates::lag);
         if (M4.want(only, "players")) s.server(Persist::players);
         if (M4.want(only, "config_reload")) {
@@ -123,6 +126,21 @@ final class Scenarios {
             .stopCapture()
             .until("jdtview frames written", 600, mc -> !SelfTest.capturing())
             .server(server -> ChainView.finish(server, "veinpm"));
+    }
+
+    /** Messages off (or on), a plain pickaxe and the Enchanted Veinminer jar: one sneak-struck ore, filmed. */
+    private static void hintView(Script s, boolean messages) {
+        s.server(server -> ChainView.build(server, "veinpm"))
+            .server(server -> Config.use(Config.Values.DEFAULTS.feedback(messages)))
+            .waitTicks(80)
+            .run(ChainView::aim)
+            .server(server -> ChainView.vetoed = true)
+            .waitTicks(20)
+            .capture("hintview", 150)
+            .waitTicks(10)
+            .server(ChainView::strike)
+            .until("hintview frames written", 1200, mc -> !SelfTest.capturing())
+            .server(server -> Rig.eq("hintview: hints with messages " + messages, messages ? 1 : 0, io.github.profetgit.veinminer.server.Api.hintRuns()));
     }
 
     private static void chainView(Script s, String subject) {
