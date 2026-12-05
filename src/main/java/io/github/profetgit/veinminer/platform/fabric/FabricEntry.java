@@ -4,11 +4,16 @@ package io.github.profetgit.veinminer.platform.fabric;
 import io.github.profetgit.veinminer.Veinminer;
 import io.github.profetgit.veinminer.platform.Platform;
 import io.github.profetgit.veinminer.selftest.BreakGuard;
+import io.github.profetgit.veinminer.selftest.BreakTakeover;
 import io.github.profetgit.veinminer.selftest.TestBlocks;
 import io.github.profetgit.veinminer.server.GroupData;
+import io.github.profetgit.veinminer.server.Chain;
+import io.github.profetgit.veinminer.server.Groups;
 import io.github.profetgit.veinminer.server.Hooks;
+import io.github.profetgit.veinminer.server.Vein;
 import java.nio.file.Path;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
@@ -30,6 +35,7 @@ import net.minecraft.util.profiling.ProfilerFiller;
 *///?}
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.level.ServerPlayer;
@@ -37,6 +43,9 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** Fabric and Quilt (Quilt loads the Fabric jar): Fabric API events into {@link Hooks}. */
 public final class FabricEntry implements ModInitializer, Platform {
+    private BlockPos markPos;
+    private int mark;
+
     @Override
     public void onInitialize() {
         Veinminer.init(this);
@@ -82,7 +91,25 @@ public final class FabricEntry implements ModInitializer, Platform {
         PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, be) -> {
             if (level instanceof ServerLevel sl && player instanceof ServerPlayer sp) Hooks.blockBroken(sl, sp, pos, state, be);
         });
+        // another mod may break the block itself in BEFORE and cancel, so AFTER never fires: the loot mark has to be taken
+        // ahead of every such listener
+        Identifier first = Identifier.fromNamespaceAndPath(Veinminer.ID, "mark");
+        PlayerBlockBreakEvents.BEFORE.addPhaseOrdering(first, Event.DEFAULT_PHASE);
+        PlayerBlockBreakEvents.BEFORE.register(first, (level, player, pos, state, be) -> {
+            if (level instanceof ServerLevel sl && Groups.of(state.getBlock()) != null) {
+                markPos = pos.immutable();
+                mark = Chain.mark(sl);
+            }
+            return true;
+        });
+        PlayerBlockBreakEvents.CANCELED.register((level, player, pos, state, be) -> {
+            if (level instanceof ServerLevel sl && player instanceof ServerPlayer sp && Vein.cleared(state, level.getBlockState(pos))) {
+                Hooks.blockBroken(sl, sp, pos, state, be, pos.equals(markPos) ? mark : -1);
+            }
+        });
         if (BreakGuard.wanted()) PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, be) -> BreakGuard.allows(level, pos));
+        if (BreakTakeover.wanted()) PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, be) ->
+            !(level instanceof ServerLevel sl && player instanceof ServerPlayer sp && BreakTakeover.take(sl, sp, pos)));
         CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> Hooks.commands(dispatcher));
     }
 

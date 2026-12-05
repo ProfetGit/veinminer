@@ -119,6 +119,8 @@ public final class Hooks {
         if (cfg.requireSneak() && !player.isShiftKeyDown()) return;
         ItemStack tool = player.getMainHandItem();
         if (be != null || !Vein.toolFits(player, tool, state, group)) return;
+        // a mod that runs a second destroyBlock inside the break and cancels the first reports the same cell twice
+        for (Start s : PENDING) if (s.level == level && s.pos.equals(pos)) return;
         PENDING.add(new Start(level, player, pos.immutable(), state, group, tool, mark >= 0 ? mark : Chain.mark(level)));
     }
 

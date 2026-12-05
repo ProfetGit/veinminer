@@ -4,6 +4,7 @@ package io.github.profetgit.veinminer.platform.neoforge;
 /*import io.github.profetgit.veinminer.Veinminer;
 import io.github.profetgit.veinminer.platform.Platform;
 import io.github.profetgit.veinminer.selftest.BreakGuard;
+import io.github.profetgit.veinminer.selftest.BreakTakeover;
 import io.github.profetgit.veinminer.selftest.TestBlocks;
 import io.github.profetgit.veinminer.server.GroupData;
 import io.github.profetgit.veinminer.server.Hooks;
@@ -55,6 +56,11 @@ public final class NeoForgeEntry implements Platform {
         if (BreakGuard.wanted()) {
             bus.addListener((BreakBlockEvent e) -> {
                 if (e.getLevel() instanceof ServerLevel l && !BreakGuard.allows(l, e.getPos())) e.setCanceled(true);
+            });
+        }
+        if (BreakTakeover.wanted()) {
+            bus.addListener((BreakBlockEvent e) -> {
+                if (e.getLevel() instanceof ServerLevel l && e.getPlayer() instanceof ServerPlayer p && BreakTakeover.take(l, p, e.getPos())) e.setCanceled(true);
             });
         }
         bus.addListener((ServerTickEvent.Post e) -> Hooks.serverTickEnd(e.getServer()));

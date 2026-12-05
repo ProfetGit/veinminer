@@ -3,6 +3,7 @@ package io.github.profetgit.veinminer.mixin.forge;
 import io.github.profetgit.veinminer.server.Chain;
 import io.github.profetgit.veinminer.server.Groups;
 import io.github.profetgit.veinminer.server.Hooks;
+import io.github.profetgit.veinminer.server.Vein;
 import java.util.ArrayDeque;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -20,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * The vein start on Forge 1.x: the common ServerPlayerGameModeMixin is empty in the Fabric target's sources this side
- * project compiles, so the same hook lives here. It runs when destroyBlock returns true and the block really changed.
+ * project compiles, so the same hook lives here. It runs when destroyBlock returns true and the block really changed, or returns false with the block gone ({@code Vein.cleared}).
  */
 @Mixin(ServerPlayerGameMode.class)
 abstract class ForgeChopMixin {
@@ -39,6 +40,8 @@ abstract class ForgeChopMixin {
     @Inject(method = "destroyBlock", at = @At("RETURN"))
     private void veinminer$after(BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
         Object[] b = veinminer$broken.poll();
-        if (b != null && cir.getReturnValueZ() && level.getBlockState(pos) != b[0]) Hooks.blockBroken(level, player, pos, (BlockState) b[0], (BlockEntity) b[1], (Integer) b[2]);
+        if (b == null) return;
+        BlockState before = (BlockState) b[0], now = level.getBlockState(pos);
+        if (cir.getReturnValueZ() ? now != before : Vein.cleared(before, now)) Hooks.blockBroken(level, player, pos, before, (BlockEntity) b[1], (Integer) b[2]);
     }
 }

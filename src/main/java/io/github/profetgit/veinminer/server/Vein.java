@@ -194,6 +194,15 @@ public final class Vein {
     }
 
     /**
+     * Whether the cell that held {@code before} is broken now: air, or only the fluid it was logged with. Holds whatever
+     * {@code destroyBlock} answered: some mods (Just Dire Things' tools) break the block themselves in the break event and
+     * then cancel it, while a claim that refuses leaves the block where it was.
+     */
+    public static boolean cleared(BlockState before, BlockState after) {
+        return !before.isAir() && after != before && (after.isAir() || after == before.getFluidState().createLegacyBlock());
+    }
+
+    /**
      * One block of a vein through {@code ServerPlayerGameMode.destroyBlock}: drops, XP, stats, exhaustion, tool wear and
      * the loader's break events (claims) all run as for a block mined by hand. That path already charges the tool, so
      * with {@code durability} off the damage is put back instead of charging again.
@@ -210,7 +219,7 @@ public final class Vein {
         running = true;
         boolean broke;
         try {
-            broke = player.gameMode.destroyBlock(pos);
+            broke = player.gameMode.destroyBlock(pos) || cleared(state, level.getBlockState(pos));
         } finally {
             running = was;
         }

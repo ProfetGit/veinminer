@@ -4,6 +4,7 @@ package io.github.profetgit.veinminer.platform.forge;
 /*import io.github.profetgit.veinminer.Veinminer;
 import io.github.profetgit.veinminer.platform.Platform;
 import io.github.profetgit.veinminer.selftest.BreakGuard;
+import io.github.profetgit.veinminer.selftest.BreakTakeover;
 import io.github.profetgit.veinminer.selftest.TestBlocks;
 import io.github.profetgit.veinminer.server.GroupData;
 import io.github.profetgit.veinminer.server.Hooks;
@@ -62,6 +63,13 @@ public final class ForgeEntry implements Platform {
         if (BreakGuard.wanted()) {
             BlockEvent.BreakEvent.BUS.addListener(e -> {
                 if (!(e.getLevel() instanceof ServerLevel l) || BreakGuard.allows(l, e.getPos())) return false;
+                e.setResult(Result.DENY);
+                return true;
+            });
+        }
+        if (BreakTakeover.wanted()) {
+            BlockEvent.BreakEvent.BUS.addListener(e -> {
+                if (!(e.getLevel() instanceof ServerLevel l && e.getPlayer() instanceof ServerPlayer p && BreakTakeover.take(l, p, e.getPos()))) return false;
                 e.setResult(Result.DENY);
                 return true;
             });

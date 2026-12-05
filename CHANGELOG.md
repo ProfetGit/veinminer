@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.3.11 — 2026-12-05
+
+### Fixed
+- **Tools that mine the block their own way now start a vein**, for example the paxel and other tools from Just Dire Things on NeoForge. Claimed or protected blocks are still left alone.
+
 ## 2.3.10 — 2026-12-03
 
 ### Changed

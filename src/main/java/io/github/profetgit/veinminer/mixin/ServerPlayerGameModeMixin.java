@@ -7,6 +7,7 @@ import org.spongepowered.asm.mixin.Mixin;
 /*import io.github.profetgit.veinminer.server.Chain;
 import io.github.profetgit.veinminer.server.Groups;
 import io.github.profetgit.veinminer.server.Hooks;
+import io.github.profetgit.veinminer.server.Vein;
 import java.util.ArrayDeque;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -24,7 +25,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /**
  * The vein start on NeoForge and Forge: their break events fire before the block is removed and wear the tool before
  * removing it, so there is no match for Fabric's {@code PlayerBlockBreakEvents.AFTER}. The hook runs when
- * {@code destroyBlock} returns true and the block really changed. Fabric keeps AFTER; there this class is empty.
+ * {@code destroyBlock} returns true and the block really changed, or returns false with the block gone: another mod broke
+ * it from the break event and cancelled that ({@link io.github.profetgit.veinminer.server.Vein#cleared}). Fabric keeps its
+ * own events; there this class is empty.
  */
 @Mixin(ServerPlayerGameMode.class)
 abstract class ServerPlayerGameModeMixin {
@@ -44,7 +47,9 @@ abstract class ServerPlayerGameModeMixin {
     @Inject(method = "destroyBlock", at = @At("RETURN"))
     private void veinminer$after(BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
         Object[] b = veinminer$broken.poll();
-        if (b != null && cir.getReturnValueZ() && level.getBlockState(pos) != b[0]) Hooks.blockBroken(level, player, pos, (BlockState) b[0], (BlockEntity) b[1], (Integer) b[2]);
+        if (b == null) return;
+        BlockState before = (BlockState) b[0], now = level.getBlockState(pos);
+        if (cir.getReturnValueZ() ? now != before : Vein.cleared(before, now)) Hooks.blockBroken(level, player, pos, before, (BlockEntity) b[1], (Integer) b[2]);
     }
     *///?}
 }

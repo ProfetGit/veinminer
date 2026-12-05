@@ -33,6 +33,7 @@ final class Rig {
     static ServerPlayer player;
     static BlockPos base;
     static final int SIZE = 12;
+    private static Double startY;
     /** The defaults with the chain off: the scenes that count blocks right after a strike break the whole vein at once. */
     static final Config.Values PLAIN = Config.Values.DEFAULTS.animation(false);
 
@@ -42,6 +43,9 @@ final class Rig {
         server = s;
         player = s.getPlayerList().getPlayers().get(0);
         level = player.level();
+        if (startY == null) startY = player.getY();
+        // each scene works 14 above where the last one left the player, so a long run would climb out of the world
+        if (level.isOutsideBuildHeight(player.blockPosition().above(14 + SIZE))) player.teleportTo(player.getX(), startY, player.getZ());
         base = player.blockPosition().offset(-6, 14, -6);
         clear();
     }

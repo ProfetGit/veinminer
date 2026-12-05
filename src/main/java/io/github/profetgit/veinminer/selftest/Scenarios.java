@@ -77,6 +77,9 @@ final class Scenarios {
         if (M4.want(only, "conflict")) s.server(Gates::conflict);
         if (M4.want(only, "fake")) s.server(Gates::fake);
         if (M4.want(only, "claims")) s.server(Gates::claims);
+        if (M4.want(only, "takeover")) s.server(TakeoverScene::run);
+        if (List.of(only.split(",")).contains("jdt")) s.server(JdtScene::run);
+        if (List.of(only.split(",")).contains("jdtview")) jdtView(s);
         if (M4.want(only, "lag")) s.server(Gates::lag);
         if (M4.want(only, "players")) s.server(Persist::players);
         if (M4.want(only, "config_reload")) {
@@ -104,6 +107,22 @@ final class Scenarios {
                 .server(Crash::unloadCheck);
         }
         return s;
+    }
+
+    /** A vein struck with the Just Dire Things paxel, filmed as {@code chainview} films one. */
+    private static void jdtView(Script s) {
+        s.server(server -> ChainView.build(server, "veinpm"))
+            .server(JdtScene::equip)
+            .waitTicks(80)
+            .run(ChainView::aim)
+            .waitTicks(20)
+            .capture("jdtview", 600)
+            .waitTicks(20)
+            .server(ChainView::strike)
+            .waitTicks(80)
+            .stopCapture()
+            .until("jdtview frames written", 600, mc -> !SelfTest.capturing())
+            .server(server -> ChainView.finish(server, "veinpm"));
     }
 
     private static void chainView(Script s, String subject) {

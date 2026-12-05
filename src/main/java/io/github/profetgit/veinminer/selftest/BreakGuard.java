@@ -16,7 +16,7 @@ public final class BreakGuard {
     public static boolean wanted() {
         if (System.getProperty("veinminer.selftest") == null) return false;
         String scene = System.getProperty("veinminer.selftest.scene", "all");
-        return scene.equals("all") || scene.contains("claims") || scene.contains("crash");
+        return scene.equals("all") || scene.contains("claims") || scene.contains("jdt") || scene.contains("crash");
     }
 
     public static boolean allows(Level level, BlockPos pos) {
