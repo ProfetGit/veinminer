@@ -168,7 +168,13 @@ final class Persist {
             Rig.check("config_reload: set " + bad + " is refused", !M4.run(s, "veinminer set " + bad) && Config.get().equals(before), Config.get().toString());
         }
         Rig.check("config_reload: a refused set leaves the file as it was", read().equals(fileBefore), "file changed");
+        //? if <26.4 {
         var dispatcher = s.getCommands().getDispatcher();
+        //?} else {
+        /*// 26.4's Commands keeps no dispatcher: build one with only this mod's command to read its permission checks
+        var dispatcher = new com.mojang.brigadier.CommandDispatcher<net.minecraft.commands.CommandSourceStack>();
+        io.github.profetgit.veinminer.server.VeinminerCommand.register(dispatcher);
+        *///?}
         var low = Rig.player.createCommandSourceStack().withPermission(LevelBasedPermissionSet.ALL);
         var high = Rig.player.createCommandSourceStack().withPermission(LevelBasedPermissionSet.GAMEMASTER);
         Rig.check("config_reload: set needs level 2", !dispatcher.findNode(List.of("veinminer", "set")).canUse(low) && dispatcher.findNode(List.of("veinminer", "set")).canUse(high), "permission");

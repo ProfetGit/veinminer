@@ -262,7 +262,13 @@ final class CustomScene {
         Rig.check("command: status runs with an unknown entry", cmd(s, "veinminer status"), "status failed");
         Rig.check("command: an unknown entry can be removed", cmd(s, "veinminer remove minecraft:nope") && Config.get().customBlocks().equals(List.of(NETHERRACK)), Config.get().toString());
 
+        //? if <26.4 {
         var dispatcher = s.getCommands().getDispatcher();
+        //?} else {
+        /*// 26.4's Commands keeps no dispatcher: build one with only this mod's command to read its permission checks
+        var dispatcher = new com.mojang.brigadier.CommandDispatcher<net.minecraft.commands.CommandSourceStack>();
+        io.github.profetgit.veinminer.server.VeinminerCommand.register(dispatcher);
+        *///?}
         var low = Rig.player.createCommandSourceStack().withPermission(LevelBasedPermissionSet.ALL);
         var high = Rig.player.createCommandSourceStack().withPermission(LevelBasedPermissionSet.GAMEMASTER);
         for (String sub : new String[]{"add", "remove"}) {

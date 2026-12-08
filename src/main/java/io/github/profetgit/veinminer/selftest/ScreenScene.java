@@ -298,7 +298,11 @@ final class ScreenScene {
 
     private static void press(AbstractWidget w) {
 //? if >=1.21.9 {
+        //? if <26.4 {
         ((AbstractButton) w).onPress(new net.minecraft.client.input.KeyEvent(257, 0, 0));
+        //?} else {
+        /*((AbstractButton) w).onPress(new net.minecraft.client.input.KeyEvent(257, 0, 0, false));
+        *///?}
 //?} else {
 /*        ((AbstractButton) w).onPress();
 *///?}

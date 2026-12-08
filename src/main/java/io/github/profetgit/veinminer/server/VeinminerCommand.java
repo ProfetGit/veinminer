@@ -5,6 +5,7 @@ import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.commands.CommandSourceStack;
+//? if <26.4
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -26,7 +27,11 @@ public final class VeinminerCommand {
         d.register(Commands.literal("veinminer")
             .executes(c -> toggle(c.getSource()))
             .then(Commands.literal("status").executes(c -> status(c.getSource())))
+            //? if <26.4 {
             .then(Commands.literal("reload").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(c -> {
+            //?} else {
+            /*.then(Commands.literal("reload").requires(Commands.hasPermission(net.minecraft.commands.CommandPermissionLevels.LEVEL_GAMEMASTERS)).executes(c -> {
+            *///?}
                 Config.load();
                 c.getSource().sendSuccess(() -> Component.literal(Config.broken() ? "Veinminer config unreadable, keeping the current values" : "Veinminer config reloaded"), true);
                 return 1;
@@ -39,9 +44,17 @@ public final class VeinminerCommand {
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> set() {
+        //? if <26.4 {
         return Commands.literal("set").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+        //?} else {
+        /*return Commands.literal("set").requires(Commands.hasPermission(net.minecraft.commands.CommandPermissionLevels.LEVEL_GAMEMASTERS))
+        *///?}
             .then(Commands.argument("key", StringArgumentType.string())
+                //? if <26.4 {
                 .suggests((c, b) -> SharedSuggestionProvider.suggest(Config.KEYS, b))
+                //?} else {
+                /*.suggests(net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server, c, b) -> net.minecraft.commands.suggestions.SuggestionContext.suggest(Config.KEYS, b)))
+                *///?}
                 .then(Commands.argument("value", StringArgumentType.greedyString()).executes(c -> {
                     String key = StringArgumentType.getString(c, "key");
                     String value = StringArgumentType.getString(c, "value");
@@ -56,22 +69,43 @@ public final class VeinminerCommand {
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> add() {
+        //? if <26.4 {
         return Commands.literal("add").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+        //?} else {
+        /*return Commands.literal("add").requires(Commands.hasPermission(net.minecraft.commands.CommandPermissionLevels.LEVEL_GAMEMASTERS))
+        *///?}
             .executes(c -> addLooked(c.getSource()))
             .then(Commands.argument("entry", StringArgumentType.greedyString())
+                //? if <26.4 {
                 .suggests((c, b) -> {
                     List<String> all = new ArrayList<>();
                     for (var id : BuiltInRegistries.BLOCK.keySet()) all.add(id.toString());
                     all.addAll(Groups.tagNames());
                     return SharedSuggestionProvider.suggest(all, b);
                 })
+                //?} else {
+                /*.suggests(net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server, c, b) -> {
+                    List<String> all = new ArrayList<>();
+                    for (var id : BuiltInRegistries.BLOCK.keySet()) all.add(id.toString());
+                    all.addAll(Groups.tagNames());
+                    return net.minecraft.commands.suggestions.SuggestionContext.suggest(all, b);
+                }))
+                *///?}
                 .executes(c -> addEntry(c.getSource(), StringArgumentType.getString(c, "entry"))));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> remove() {
+        //? if <26.4 {
         return Commands.literal("remove").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+        //?} else {
+        /*return Commands.literal("remove").requires(Commands.hasPermission(net.minecraft.commands.CommandPermissionLevels.LEVEL_GAMEMASTERS))
+        *///?}
             .then(Commands.argument("entry", StringArgumentType.greedyString())
+                //? if <26.4 {
                 .suggests((c, b) -> SharedSuggestionProvider.suggest(Config.get().customBlocks(), b))
+                //?} else {
+                /*.suggests(net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server, c, b) -> net.minecraft.commands.suggestions.SuggestionContext.suggest(Config.get().customBlocks(), b)))
+                *///?}
                 .executes(c -> removeEntry(c.getSource(), StringArgumentType.getString(c, "entry"))));
     }
 
@@ -145,20 +179,37 @@ public final class VeinminerCommand {
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> tool() {
+        //? if <26.4 {
         return Commands.literal("tool").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+        //?} else {
+        /*return Commands.literal("tool").requires(Commands.hasPermission(net.minecraft.commands.CommandPermissionLevels.LEVEL_GAMEMASTERS))
+        *///?}
             .then(Commands.literal("add")
                 .executes(c -> addHeld(c.getSource()))
                 .then(Commands.argument("entry", StringArgumentType.greedyString())
+                    //? if <26.4 {
                     .suggests((c, b) -> {
                         List<String> all = new ArrayList<>();
                         for (var id : BuiltInRegistries.ITEM.keySet()) all.add(id.toString());
                         all.addAll(Tools.tagNames());
                         return SharedSuggestionProvider.suggest(all, b);
                     })
+                    //?} else {
+                    /*.suggests(net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server, c, b) -> {
+                        List<String> all = new ArrayList<>();
+                        for (var id : BuiltInRegistries.ITEM.keySet()) all.add(id.toString());
+                        all.addAll(Tools.tagNames());
+                        return net.minecraft.commands.suggestions.SuggestionContext.suggest(all, b);
+                    }))
+                    *///?}
                     .executes(c -> addTool(c.getSource(), StringArgumentType.getString(c, "entry")))))
             .then(Commands.literal("remove")
                 .then(Commands.argument("entry", StringArgumentType.greedyString())
+                    //? if <26.4 {
                     .suggests((c, b) -> SharedSuggestionProvider.suggest(Config.get().customTools(), b))
+                    //?} else {
+                    /*.suggests(net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server, c, b) -> net.minecraft.commands.suggestions.SuggestionContext.suggest(Config.get().customTools(), b)))
+                    *///?}
                     .executes(c -> removeTool(c.getSource(), StringArgumentType.getString(c, "entry")))));
     }
 
@@ -226,7 +277,11 @@ public final class VeinminerCommand {
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> tune() {
+        //? if <26.4 {
         LiteralArgumentBuilder<CommandSourceStack> tune = Commands.literal("tune").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+        //?} else {
+        /*LiteralArgumentBuilder<CommandSourceStack> tune = Commands.literal("tune").requires(Commands.hasPermission(net.minecraft.commands.CommandPermissionLevels.LEVEL_GAMEMASTERS))
+        *///?}
             .executes(c -> {
                 c.getSource().sendSuccess(() -> Component.literal("Veinminer tune: " + Tune.describe()), false);
                 return 1;

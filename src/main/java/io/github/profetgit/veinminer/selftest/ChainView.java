@@ -254,7 +254,11 @@ final class ChainView {
             /*float lit = net.minecraft.client.renderer.LightTexture.getBrightness(mc.level.dimensionType(), mc.level.getMaxLocalRawBrightness(at));
 *///?}
 //? if >=26.2 {
+            //? if <26.4 {
             mc.gui.hud.vignetteBrightness = net.minecraft.util.Mth.clamp(1f - lit, 0f, 1f);
+            //?} else {
+            /*mc.gui.hud.vignetteBrightness = Math.clamp(1f - lit, 0f, 1f);
+            *///?}
 //?} else {
             /*mc.gui.vignetteBrightness = net.minecraft.util.Mth.clamp(1f - lit, 0f, 1f);
 *///?}
