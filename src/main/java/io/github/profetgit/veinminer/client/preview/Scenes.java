@@ -153,7 +153,11 @@ final class Scenes {
                 g.itemDecorations(stack, bx + 3, by + 3);
             } else {
                 g.blit(itemTex("golden_pickaxe"), bx + 3, by + 3, 0, 0, 16, 16, 16, 16);
+                //? if <26.4 {
                 int bar = Mth.clamp(Math.round(13f - d * 13f / MAX), 0, 13);
+                //?} else {
+                /*int bar = Math.clamp(Math.round(13f - d * 13f / MAX), 0, 13);
+                *///?}
                 g.rect(bx + 5, by + 16, 13, 2, 0xFF000000);
                 g.rect(bx + 5, by + 16, bar, 1, 0xFF000000 | Mth.hsvToRgb(Math.max(0f, (MAX - d) / (float) MAX) / 3f, 1f, 1f));
             }

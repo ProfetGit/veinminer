@@ -154,11 +154,19 @@ public final class ToolPickerScreen extends Screen {
             Button b = buttons.get(i);
             int at = scroll + i;
             if (at >= rows.size()) {
+                //? if <26.4 {
                 b.visible = false;
+                //?} else {
+                /*b.setVisible(false);
+                *///?}
                 continue;
             }
             Row row = rows.get(at);
+            //? if <26.4 {
             b.visible = true;
+            //?} else {
+            /*b.setVisible(true);
+            *///?}
             b.setY(listTop + i * ROW + 2);
             b.active = row.kind() == Kind.ADD || row.kind() == Kind.REMOVE;
             b.setMessage(Component.literal(switch (row.kind()) {
@@ -228,7 +236,15 @@ public final class ToolPickerScreen extends Screen {
     }
 *///?}
 
-//? if >=26.1 {
+//? if >=26.4 {
+/*    @Override
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX(), mouseY = g.mouseY();
+        panel(g);
+        super.extractRenderState(g);
+        rows(g, mouseX, mouseY);
+    }
+*///?} else if >=26.1 {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
         panel(g);

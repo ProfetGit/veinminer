@@ -27,7 +27,7 @@ import net.minecraft.world.phys.Vec3;
  * stand-ins under the same camera and write {@code scene.json} (camera and swapped faces) for {@code dev/colorpop.py faces}.
  */
 final class ChainView {
-    static final String[] SUBJECTS = {"small", "cave", "modded", "glow", "still", "stilldown", "stillturf", "goldcube", "board", "veinam", "veinpm", "veinfar", "veinsolo", "veinangle"};
+    static final String[] SUBJECTS = {"small", "cave", "modded", "glow", "still", "stilldown", "stillturf", "goldcube", "board", "veinam", "veinpm", "veinfar", "veinsolo", "veinangle", "lava"};
     private static int VEIN = 30;
 
     static void vein(int n) {
@@ -65,7 +65,7 @@ final class ChainView {
         /*command("gamerule doDaylightCycle false");
         command("gamerule doWeatherCycle false");
 *///?}
-        command("time set " + (subject.equals("veinam") || subject.equals("veinfar") || subject.equals("veinsolo") ? "4800" : subject.equals("veinpm") || subject.equals("veinangle") ? "7200" : "noon"));
+        command("time set " + (subject.equals("veinam") || subject.equals("veinfar") || subject.equals("veinsolo") ? "4800" : subject.equals("lava") ? "18000" : subject.equals("veinpm") || subject.equals("veinangle") ? "7200" : "noon"));
         command("weather clear");
         Rig.level.setRainLevel(0f);
         Rig.level.setThunderLevel(0f);
@@ -128,9 +128,10 @@ final class ChainView {
                 cam = new Vec3(10.5, 1, 7.5);
                 aim = new Vec3(5.5, 1.6, 2.5);
             }
-            case "veinam", "veinpm", "veinfar", "veinsolo", "veinangle" -> {
+            case "veinam", "veinpm", "veinfar", "veinsolo", "veinangle", "lava" -> {
                 // the director's clip: noon, facing due north, eyes level with the vein; the struck ore has another ore right behind it
                 backdrop(Blocks.GRASS_BLOCK);
+                if (subject.equals("lava")) Rig.cube(8, 0, 6, 3, 1, 2, Blocks.LAVA);
                 ore = Blocks.IRON_ORE;
                 drop = Items.RAW_IRON;
                 // the struck ore (5,2,4) has plain stone right behind it
@@ -189,7 +190,7 @@ final class ChainView {
         Vec3 d = b.add(aim).subtract(eye);
         yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
         pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)));
-        if (subject.startsWith("vein") && !subject.equals("veinangle")) {
+        if ((subject.startsWith("vein") || subject.equals("lava")) && !subject.equals("veinangle")) {
             yaw = 180f;
             pitch = 0f;
         }
@@ -254,7 +255,11 @@ final class ChainView {
             /*float lit = net.minecraft.client.renderer.LightTexture.getBrightness(mc.level.dimensionType(), mc.level.getMaxLocalRawBrightness(at));
 *///?}
 //? if >=26.2 {
+            //? if <26.4 {
             mc.gui.hud.vignetteBrightness = net.minecraft.util.Mth.clamp(1f - lit, 0f, 1f);
+            //?} else {
+            /*mc.gui.hud.vignetteBrightness = Math.clamp(1f - lit, 0f, 1f);
+            *///?}
 //?} else {
             /*mc.gui.vignetteBrightness = net.minecraft.util.Mth.clamp(1f - lit, 0f, 1f);
 *///?}

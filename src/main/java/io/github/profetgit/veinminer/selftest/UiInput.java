@@ -39,7 +39,11 @@ final class UiInput {
 
     static void press(net.minecraft.client.gui.components.AbstractButton b) {
         //? if >=1.21.9 {
+        //? if <26.4 {
         b.onPress(new KeyEvent(257, 0, 0));
+        //?} else {
+        /*b.onPress(new KeyEvent(257, 0, 0, false));
+        *///?}
         //?} else {
         /*b.onPress();
         *///?}
@@ -47,7 +51,11 @@ final class UiInput {
 
     static void escape(Screen screen) {
         //? if >=1.21.9 {
+        //? if <26.4 {
         screen.keyPressed(new KeyEvent(UiKeys.ESC, 0, 0));
+        //?} else {
+        /*screen.keyPressed(new KeyEvent(UiKeys.ESC, 0, 0, false));
+        *///?}
         //?} else {
         /*screen.keyPressed(UiKeys.ESC, 0, 0);
         *///?}

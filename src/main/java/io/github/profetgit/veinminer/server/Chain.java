@@ -595,7 +595,11 @@ public final class Chain {
         Vec3 c = Vec3.atCenterOf(first.pos);
         int step = plan.pitchStep();
         level.playSound(null, c.x, c.y, c.z, SoundEvents.CHICKEN_EGG, SoundSource.BLOCKS, 0.45f, Delays.plop(ring, step) / 1000f);
+        //? if <26.4 {
         level.playSound(null, c.x, c.y, c.z, first.state.getSoundType().getBreakSound(), SoundSource.BLOCKS, 0.8f, Delays.pitch(ring, step) / 1000f);
+        //?} else {
+        /*first.state.getSounds(level).breakSound().ifPresent(s -> level.playSound(null, c.x, c.y, c.z, s, SoundSource.BLOCKS, 0.8f, Delays.pitch(ring, step) / 1000f));
+        *///?}
         ring++;
     }
 

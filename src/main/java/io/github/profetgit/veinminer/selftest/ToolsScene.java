@@ -159,7 +159,13 @@ final class ToolsScene {
         Rig.check("command: custom blocks stay untouched", Config.get().customBlocks().isEmpty(), Config.get().toString());
         Rig.check("command: status runs", M4.run(s, source(), "veinminer status"), "status failed");
 
+        //? if <26.4 {
         var dispatcher = s.getCommands().getDispatcher();
+        //?} else {
+        /*// 26.4's Commands keeps no dispatcher: build one with only this mod's command to read its permission checks
+        var dispatcher = new com.mojang.brigadier.CommandDispatcher<net.minecraft.commands.CommandSourceStack>();
+        io.github.profetgit.veinminer.server.VeinminerCommand.register(dispatcher);
+        *///?}
         var low = Rig.player.createCommandSourceStack().withPermission(LevelBasedPermissionSet.ALL);
         var high = Rig.player.createCommandSourceStack().withPermission(LevelBasedPermissionSet.GAMEMASTER);
         Rig.check("command: tool needs level 2", !dispatcher.findNode(List.of("veinminer", "tool")).canUse(low) && dispatcher.findNode(List.of("veinminer", "tool")).canUse(high), "permission");
