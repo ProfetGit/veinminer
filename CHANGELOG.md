@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.3.21 — 2026-12-14
+## 2.3.22 — 2026-12-14
 
 ### Added
 - **Minecraft 26.4** on Fabric, Quilt, NeoForge and Forge.

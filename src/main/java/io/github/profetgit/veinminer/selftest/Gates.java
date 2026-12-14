@@ -53,7 +53,7 @@ final class Gates {
         M4.park();
         Config.use(Rig.PLAIN);
         M4.copyTree(M4.workspace().resolve("packs/Veinminer/dev/test/hookpack"), worldPack(s));
-        Rig.check("hooks: no add-on tag entries yet", s.getFunctions().getTag(Identifier.fromNamespaceAndPath("veinminer", "api/loaded")).isEmpty(), "tag not empty");
+        Rig.check("hooks: no add-on tag entries yet", Api.empty(s, Identifier.fromNamespaceAndPath("veinminer", "api/loaded")), "tag not empty");
         loadedBefore = Api.loadedRuns();
         M4.ran(s, "reload");
         Rig.check("hooks: /reload found and enabled the add-on pack", s.getPackRepository().getSelectedIds().contains("file/" + PACK), s.getPackRepository().getSelectedIds().toString());

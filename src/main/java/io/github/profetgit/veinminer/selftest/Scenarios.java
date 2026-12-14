@@ -127,11 +127,14 @@ final class Scenarios {
                 .server(Gates::hooksGone);
         }
         if (only.equals("enchanted") || List.of(only.split(",")).contains("enchanted")) EnchantedAddon.build(s);
+        // the 1.3.3 data pack cannot load from 26.4 on (its predicate no longer parses), so nothing is left to migrate from
+//? if <26.4 {
         if (M4.want(only, "migrate")) {
             s.server(Persist::migrateInstall).waitTicks(100)
                 .server(Persist::migrateRun).waitTicks(100)
                 .server(Persist::migrateAfter);
         }
+//?}
         if (M4.want(only, "crash")) {
             s.server(Crash::crash)
                 .server(Crash::unloadStart)

@@ -57,6 +57,15 @@ public final class Api {
         return hintRuns;
     }
 
+    /** No function in the tag. From 26.4 the game answers an Optional, present for our own empty tag files: its isEmpty() means no such tag. */
+    public static boolean empty(MinecraftServer server, Identifier tag) {
+//? if >=26.4 {
+        /*return server.getFunctions().getTag(tag).map(java.util.List::isEmpty).orElse(true);
+        *///?} else {
+        return server.getFunctions().getTag(tag).isEmpty();
+        //?}
+    }
+
     /** Sets the meta (the pack set only these keys, so other keys an add-on keeps there survive) and runs the loaded tag. */
     static void load(MinecraftServer server) {
         CompoundTag meta = server.getCommandStorage().get(META).copy();
@@ -64,7 +73,7 @@ public final class Api {
         meta.putInt("version_id", VERSION_ID);
         meta.put("requires", new ListTag());
         server.getCommandStorage().set(META, meta);
-        if (server.getFunctions().getTag(LOADED).isEmpty()) return;
+        if (empty(server, LOADED)) return;
         loadedRuns++;
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "function #" + LOADED);
     }
@@ -91,7 +100,7 @@ public final class Api {
         }
 //? if >=1.20.3 {
         MinecraftServer server = level.getServer();
-        if (server.getFunctions().getTag(CANCEL).isEmpty()) return false;
+        if (empty(server, CANCEL)) return false;
         cancelRuns++;
         boolean[] cancelled = {false};
         CommandSourceStack source = player.createCommandSourceStack().withLevel(level).withPosition(Vec3.atCenterOf(pos))
