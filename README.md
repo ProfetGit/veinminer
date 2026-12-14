@@ -5,7 +5,7 @@
 <a href="https://ko-fi.com/profetgit"><img src="https://raw.githubusercontent.com/ProfetGit/assets/main/buttons/kofi.webp" alt="Ko-fi" width="23.96%"></a>
 </p>
 
-![Fabric, Quilt, Forge and NeoForge. Minecraft 1.20.1, 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3.](https://raw.githubusercontent.com/ProfetGit/veinminer/main/docs/page/tags.webp)
+![Fabric, Quilt, Forge and NeoForge. Minecraft 1.20.1, 1.21.1, 1.21.11, 26.1.2, 26.2, 26.3 and 26.4.](https://raw.githubusercontent.com/ProfetGit/veinminer/main/docs/page/tags-0a8906af.webp)
 
 ![Sneak and mine one ore and the whole vein comes out. Without sneaking, just one block.](https://raw.githubusercontent.com/ProfetGit/veinminer/main/docs/page/hero.webp)
 
