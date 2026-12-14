@@ -117,3 +117,6 @@ ext.profetMc = '1.20.1'
 apply from: '../../../tools/ProfetSettings/mod/consumer-fg6.gradle'
 ext.blockLookMc = '1.20.1'
 apply from: '../../../tools/BlockLook/mod/consumer-fg6.gradle'
+
+// Compiled every time: an up-to-date compile after only a version bump left the mixin refmap out of the jar, and the game crashed at start (2.3.21)
+tasks.named('compileJava') { outputs.upToDateWhen { false } }

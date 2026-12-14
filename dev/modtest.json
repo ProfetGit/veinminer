@@ -4,11 +4,15 @@
   "out_prop": "veinminer.selftest",
   "props": {
     "veinminer.selftest.mode": "{mode}",
-    "veinminer.selftest.scene": "{scene}"
+    "veinminer.selftest.scene": "{scene}",
+    "veinminer.selftest.world": "{world}",
+    "veinminer.selftest.at": "{at}"
   },
   "defaults": {
     "mode": "full",
-    "scene": "all"
+    "scene": "all",
+    "world": "",
+    "at": ""
   },
   "fabric_api": true,
   "width": 1280,
@@ -20,6 +24,20 @@
     "render_distance": 6
   },
   "tiers": {
+    "look": {
+      "unit": [],
+      "jobs": [
+        {"mc": ["26.4", "26.3", "1.21.1", "1.20.1"], "loader": ["fabric", "neoforge", "forge"], "scenes": "smoke,chainview-veinam"}
+      ]
+    },
+    "lookshaders": {
+      "unit": [],
+      "jobs": [
+        {"mc": ["26.4", "26.3", "1.21.1", "1.20.1"], "loader": "fabric", "scenes": "smoke,chainview-veinam", "addons": ["iris"]},
+        {"mc": "1.21.1", "loader": "neoforge", "scenes": "smoke,chainview-veinam", "addons": ["iris-neoforge"]},
+        {"mc": "1.20.1", "loader": "forge", "scenes": "smoke,chainview-veinam", "addons": ["oculus"]}
+      ]
+    },
     "quick": {
       "unit": [],
       "jobs": [
@@ -78,45 +96,12 @@
     },
     "release": {
       "unit": [
-        ":26.3-fabric:test"
+        ":26.4-fabric:test"
       ],
       "jobs": [
-        {
-          "mc": "26.3",
-          "loader": "fabric"
-        },
-        {
-          "mc": "26.2",
-          "loader": "fabric"
-        },
-        {
-          "mc": "26.1.2",
-          "loader": "fabric"
-        },
-        {
-          "mc": [
-            "1.21.11",
-            "1.21.1",
-            "1.20.1"
-          ],
-          "loader": "fabric",
-          "scenes": "smoke"
-        },
-        {
-          "mc": [
-            "26.3",
-            "26.2",
-            "26.1.2",
-            "1.21.11",
-            "1.21.1",
-            "1.20.1"
-          ],
-          "loader": [
-            "neoforge",
-            "forge"
-          ],
-          "scenes": "smoke"
-        }
+        {"mc": "26.4", "loader": "fabric"},
+        {"mc": "26.4", "loader": ["neoforge", "forge"], "scenes": "smoke,ui"},
+        {"mc": ["1.21.1", "1.20.1"], "loader": ["fabric", "neoforge", "forge"], "scenes": "smoke,ui"}
       ],
       "mp": [
         "join",
@@ -220,7 +205,8 @@
         "26.1.2": "/home/emppu/.cache/studio/addons/iris-26.1.2",
         "1.21.11": "/home/emppu/.cache/studio/addons/iris-1.21.11",
         "1.21.1": "/home/emppu/.cache/studio/addons/iris-fabric-1.21.1",
-        "1.20.1": "/home/emppu/.cache/studio/addons/iris-1.20.1"
+        "1.20.1": "/home/emppu/.cache/studio/addons/iris-1.20.1",
+        "26.4": "/home/emppu/.cache/studio/addons/iris-26.4"
       },
       "mods": [
         "sodium-*.jar",

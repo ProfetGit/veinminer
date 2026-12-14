@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.3.21 — 2026-12-14
+
+### Added
+- **Minecraft 26.4** on Fabric, Quilt, NeoForge and Forge.
+
+### Fixed
+- **No more light flash when a vein starts.** The ores around the first one lit up for about half a second, then went back. Now they keep their shade and pick up the light smoothly as they fly out.
+- **The stone behind the block you mine lightens smoothly too**, instead of jumping bright. Also with Sodium, Iris and shader packs.
+- Ores near lava or lamps no longer light up as if the light were right next to them.
+
 ## 2.3.13 — 2026-12-05
 
 ### Fixed

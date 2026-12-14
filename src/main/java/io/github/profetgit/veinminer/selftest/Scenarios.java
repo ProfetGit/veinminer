@@ -13,8 +13,24 @@ final class Scenarios {
         if (ScreenScene.wanted(only)) ScreenScene.title(s);
         if (UiScenes.wanted(only)) UiScenes.title(s);
         if (ConfigButtonScene.wanted(only)) ConfigButtonScene.title(s);
-        s.run(mc -> TestCompat.createWorld(mc, "veinminertest-" + System.currentTimeMillis()))
-            .until("world to load", 2400, mc -> mc.player != null && mc.level != null && TestCompat.screen(mc) == null)
+        String saved = System.getProperty("veinminer.selftest.world", "");
+        if (saved.indexOf('@') >= 0) {
+            RealWorld.at = saved.substring(saved.indexOf('@') + 1);
+            saved = saved.substring(0, saved.indexOf('@'));
+        }
+        final String savedName = saved;
+        s.run(mc -> {
+            if (savedName.isEmpty()) TestCompat.createWorld(mc, "veinminertest-" + System.currentTimeMillis());
+//? if >=1.21.1 {
+            else mc.createWorldOpenFlows().openWorld(savedName, () -> { });
+//?} else {
+/*            else mc.createWorldOpenFlows().loadLevel(mc.screen, savedName);
+*///?}
+        })
+            .until("world to load", 2400, mc -> {
+                RealWorld.skipBackup(mc);
+                return mc.player != null && mc.level != null && TestCompat.screen(mc) == null;
+            })
             .waitTicks(40)
             .check("world loaded", mc -> mc.player.isAlive() ? null : "player not alive");
         if (only.equals("all") || only.contains("smoke")) smoke(s);
@@ -38,7 +54,20 @@ final class Scenarios {
                 .until("chain frames written", 600, mc -> !SelfTest.capturing())
                 .server(ChainScene::realCheck);
         }
-        if (only.contains("real")) s.server(RealMods::run).waitTicks(20);
+        if (only.contains("realworld")) {
+            s.server(RealWorld::setup)
+                .waitTicks(60)
+                .run(RealWorld::aim)
+                .waitTicks(20)
+                .capture("realworld", 3000)
+                .waitTicks(6)
+                .until("the ore to break", 200, RealWorld::mine)
+                .waitTicks(5)
+                .until("the vein to end", 900, mc -> RealWorld.done())
+                .waitTicks(50)
+                .stopCapture()
+                .until("frames written", 600, mc -> !SelfTest.capturing());
+        } else if (only.contains("real")) s.server(RealMods::run).waitTicks(20);
         if (only.contains("demo")) s.server(Demo::build).waitTicks(100);
         if (only.contains("perf")) {
             s.server(Perf::warm).waitTicks(20);

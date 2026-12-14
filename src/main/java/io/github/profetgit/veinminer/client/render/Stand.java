@@ -84,6 +84,7 @@ public final class Stand {
             pose.popPose();
             return true;
         }
+        BlockLook.leave(home);
         if (real != null) {
             HELD.remove(key);
             BlockLook.release(home);
@@ -123,6 +124,7 @@ public final class Stand {
             pose.popPose();
             return true;
         }
+        BlockLook.leave(home);
         if (real != null) {
             HELD.remove(key);
             BlockLook.release(home);
