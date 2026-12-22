@@ -37,6 +37,7 @@ public final class Hooks {
     public static void serverStarted(MinecraftServer server) {
         Groups.invalidate();
         Tools.invalidate();
+        SneakHint.reset();
         Groups.logReport();
         Migrate.start(server);
         Api.load(server);
@@ -55,6 +56,7 @@ public final class Hooks {
         Chain.reset();
         Conflicts.stopped();
         Lag.reset();
+        SneakHint.reset();
     }
 
     public static void dataReloaded(MinecraftServer server, boolean success) {
@@ -116,7 +118,10 @@ public final class Hooks {
         if (!Players.enabled(player)) return;
         Config.Values cfg = Config.get();
         if (!cfg.groupOn(group)) return;
-        if (cfg.requireSneak() && !player.isShiftKeyDown()) return;
+        if (cfg.requireSneak() && !player.isShiftKeyDown()) {
+            SneakHint.consider(level, player, pos, state, be, group, cfg);
+            return;
+        }
         ItemStack tool = player.getMainHandItem();
         if (be != null || !Vein.toolFits(player, tool, state, group)) return;
         // a mod that runs a second destroyBlock inside the break and cancels the first reports the same cell twice
@@ -126,13 +131,17 @@ public final class Hooks {
 
     /** Runs the queued veins; the end of every server tick, and the self-test after its own break. */
     public static void drain() {
-        if (PENDING.isEmpty()) return;
+        if (PENDING.isEmpty()) {
+            SneakHint.send();
+            return;
+        }
         List<Start> todo = new ArrayList<>(PENDING);
         PENDING.clear();
         for (Start s : todo) {
             if (s.player.isRemoved() || !s.player.isAlive() || s.player.level() != s.level || s.player.getMainHandItem() != s.tool || Vein.gone(s.tool)) continue;
             try {
                 if (Api.cancelled(s.level, s.player, s.pos, s.state, s.group)) continue;
+                SneakHint.starting(s.level, s.player, s.pos, s.group);
                 if (Config.get().animation()) Chain.start(s.level, s.player, s.pos, s.group, s.tool, s.mark);
                 else if (Vein.run(s.level, s.player, s.pos, s.group, s.tool) > 0 && Config.get().drops() == 1) {
                     Vein.toFeet(s.level, s.player, s.pos, s.mark);
@@ -141,6 +150,7 @@ public final class Hooks {
                 Veinminer.LOG.error("Veinminer: a vein failed, the rest stays ore", e);
             }
         }
+        SneakHint.send();
     }
 
     public static void commands(CommandDispatcher<CommandSourceStack> dispatcher) {

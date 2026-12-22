@@ -185,7 +185,7 @@ No new key binding, so the test profile's key collisions do not matter.
 - The server decides everything. Clients need nothing and never send a packet to Veinminer.
 - Fake players (machines, turtles, deployers) never trigger a vein: the rule is `player.getClass() == ServerPlayer`
   plus the loader's fake-player check. A modded miner cannot mine 64 blocks by accident.
-- Rate and reach caps: one running vein per player; a chain stays within 16 blocks of its struck block's chunk radius;
+- Rate and reach caps: one running vein per player; a chain stays within 32 blocks of its struck block's chunk radius;
   a second vein by the same player while a chain runs ends the first at its next turn only if it started from a block of
   that chain, otherwise both run (max 3 per player, guess, tune at M4).
 - Lag guard: if the server tick is over 100 ms for 10 ticks, `max_blocks` is halved until it recovers.

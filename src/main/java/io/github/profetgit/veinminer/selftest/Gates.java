@@ -406,12 +406,12 @@ final class Gates {
         Config.use(Rig.PLAIN);
     }
 
-    /** A long line of coal: the scan stays within 16 blocks of the struck block on each axis. */
+    /** A long line of coal: the scan stays within 32 blocks of the struck block on each axis. */
     private static void reach() {
         M4.arena();
         BlockPos mid = Rig.at(6, 6, 6);
         List<BlockPos> line = new java.util.ArrayList<>();
-        for (int dx = -20; dx <= 20; dx++) {
+        for (int dx = -36; dx <= 36; dx++) {
             BlockPos p = mid.offset(dx, 0, 0);
             Rig.set(p, Blocks.COAL_ORE.defaultBlockState());
             line.add(p);
@@ -419,7 +419,7 @@ final class Gates {
         List<BlockPos> found = Vein.scan(Rig.level, Rig.player.position(), mid, "coal", 500, 4096, true);
         int far = 0;
         for (BlockPos p : found) far = Math.max(far, Math.abs(p.getX() - mid.getX()));
-        Rig.check("reach: a line of 41 gives 32 cells within 16 blocks", found.size() == 32 && far == Vein.REACH, found.size() + " cells, farthest " + far);
+        Rig.check("reach: a line of 73 gives 64 cells within 32 blocks", found.size() == 64 && far == Vein.REACH, found.size() + " cells, farthest " + far);
         for (BlockPos p : line) Rig.set(p, Blocks.AIR.defaultBlockState());
     }
 }

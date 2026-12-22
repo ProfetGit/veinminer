@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.3.24 — 2026-12-22
+
+### Added
+- **A hint if you forget to sneak.** Mine an ore vein without holding Sneak and the action bar tells you which key to hold. It shows a few times at most, never after you have veined, and Messages off turns it off.
+
+### Fixed
+- **Tall trees and long veins come out whole.** A vein stopped 16 blocks from the block you broke, so the top of a big spruce stayed. It now reaches 32 blocks; your max blocks setting still decides how many.
+
 ## 2.3.22 — 2026-12-14
 
 ### Added

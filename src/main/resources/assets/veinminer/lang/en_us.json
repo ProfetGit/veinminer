@@ -2,6 +2,7 @@
   "veinminer.name": "Veinminer",
   "veinminer.msg.veined": "Veined %s %s",
   "veinminer.msg.worn": "Tool is too worn",
+  "veinminer.msg.sneak_hint": "Hold %s to mine the whole vein",
   "veinminer.tagline": "Sneak, mine one ore, and the whole vein comes out.",
   "veinminer.group.veining": "Veining",
   "veinminer.group.earth": "Dirt, sand, gravel, clay (any shovel)",

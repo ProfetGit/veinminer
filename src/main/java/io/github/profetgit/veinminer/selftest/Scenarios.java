@@ -112,6 +112,9 @@ final class Scenarios {
         if (List.of(only.split(",")).contains("jdtview")) jdtView(s);
         if (List.of(only.split(",")).contains("hintview")) hintView(s, false);
         if (List.of(only.split(",")).contains("hintviewon")) hintView(s, true);
+        if (List.of(only.split(",")).contains("sneakhint")) SneakHintScene.add(s);
+        if (List.of(only.split(",")).contains("sneakfilm")) SneakHintScene.film(s);
+        if (List.of(only.split(",")).contains("bigtree")) BigTreeScene.add(s);
         if (M4.want(only, "lag")) s.server(Gates::lag);
         if (M4.want(only, "players")) s.server(Persist::players);
         if (M4.want(only, "config_reload")) {

@@ -35,7 +35,7 @@ public final class Vein {
     private static final int[][] ALL = neighbours();
 
     /** A vein reaches at most this many blocks from the struck block in each axis (PRD 7). */
-    public static final int REACH = 16;
+    public static final int REACH = 32;
     /** Tests: cells this says are unloaded count as unloaded, so a chunk unload mid-chain can be staged. */
     public static volatile BiPredicate<ServerLevel, BlockPos> unloaded;
 
