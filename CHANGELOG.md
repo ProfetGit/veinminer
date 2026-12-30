@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- **Switching items no longer cuts a vein short.** The vein keeps using the tool that started it, also when a tool-switching mod such as AutoTools puts your last item back in your hand. It still stops if the tool leaves your inventory.
+
 ## 2.3.24 — 2026-12-22
 
 ### Added
