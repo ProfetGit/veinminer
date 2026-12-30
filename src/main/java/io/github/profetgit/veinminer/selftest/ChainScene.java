@@ -43,6 +43,7 @@ final class ChainScene {
             ownDrops();
             unsaved();
             toolSwap();
+            toolMoved();
             animationOff();
             blob();
             claims();
@@ -346,6 +347,29 @@ final class ChainScene {
         Rig.eq("tool swap: loot of the turned blocks landed", before, Rig.grab().count(Items.COAL_ORE));
         Rig.check("tool swap: claims released", !Chain.claimed(Rig.level, Rig.at(4, 2, 2)), "claimed");
         noLeak("tool swap");
+    }
+
+    /** Another item comes to hand mid-chain while the pickaxe stays in the inventory: the whole vein still breaks, with the pickaxe. */
+    private static void toolMoved() {
+        arena();
+        ItemStack pick = Rig.pick(1, 0);
+        ItemStack other = new ItemStack(Items.STICK);
+        Rig.hold(pick);
+        List<BlockPos> cells = Rig.cube(3, 1, 2, 4, 4, 4, Blocks.COAL_ORE);
+        Rig.strike(Rig.at(4, 2, 5), true);
+        if (only("tool moved") == null) return;
+        for (int t = 0; t < 6; t++) Chain.tickAll();
+        var inv = Rig.player.getInventory();
+        ItemStack was = inv.getItem(20);
+        inv.setItem(20, pick);
+        Rig.hold(other);
+        Rig.settle();
+        Rig.eq("tool moved: all 64 broke", 64, Rig.air(cells));
+        Rig.eq("tool moved: 64 silk touch items", 64, Rig.grab().count(Items.COAL_ORE));
+        Rig.eq("tool moved: the pickaxe took the wear", 64, pick.getDamageValue());
+        Rig.check("tool moved: both items are where the player put them", Rig.player.getMainHandItem() == other && inv.getItem(20) == pick, "hand " + Rig.player.getMainHandItem() + " slot 20 " + inv.getItem(20));
+        inv.setItem(20, was);
+        noLeak("tool moved");
     }
 
     private static void animationOff() {

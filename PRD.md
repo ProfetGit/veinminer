@@ -47,7 +47,8 @@ My calls, open to veto:
 - A block in `#c:ores` but in no subtag is its own group, named by its id with stone-type prefixes removed.
 - Blocks with a block entity are never veined (a machine tagged as an ore must not be mined by accident).
 - The animation is on by default and holds nothing back: the vein only changes at each block's turn.
-- If the chain's pickaxe is swapped for another item mid-chain, the chain ends and the rest stays as ore.
+- If the player switches to another item mid-chain, the chain goes on with the pickaxe that started it, wherever it is in
+  the inventory. If the pickaxe leaves the inventory, the chain ends and the rest stays as ore.
 - Creative and adventure mode never vein (as 1.3.x).
 - Messages use `translatableWithFallback`, so vanilla clients read English.
 - The join hint stays off by default (1.3.3 rule) and is not rebuilt.

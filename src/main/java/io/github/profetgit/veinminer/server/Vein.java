@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -27,7 +28,7 @@ public final class Vein {
         SKIPPED,
         /** The next block would use the pickaxe's last durability point: the chain ends. */
         WORN,
-        /** The held item is no longer the one the vein started with: the chain ends. */
+        /** The player no longer has the item the vein started with: the chain ends. */
         TOOL_CHANGED
     }
 
@@ -188,6 +189,30 @@ public final class Vein {
         return tool.isEmpty() && tool != ItemStack.EMPTY;
     }
 
+    /** The inventory slot holding this very stack, the selected one first; -1 when the player no longer has it. */
+    static int slotOf(ServerPlayer player, ItemStack tool) {
+        if (player.getMainHandItem() == tool) return selected(player);
+        Inventory inv = player.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) if (inv.getItem(i) == tool) return i;
+        return -1;
+    }
+
+    private static int selected(ServerPlayer player) {
+//? if >=1.21.5 {
+        return player.getInventory().getSelectedSlot();
+//?} else {
+/*        return player.getInventory().selected;
+*///?}
+    }
+
+    /** Exchanges what the slots hold now, so doing it twice loses nothing even if a break put an item in one of them. */
+    private static void swap(Inventory inv, int a, int b) {
+        if (a == b) return;
+        ItemStack held = inv.getItem(a);
+        inv.setItem(a, inv.getItem(b));
+        inv.setItem(b, held);
+    }
+
     /** True for a block no tool is made for (glass, cobweb): in none of the pickaxe, axe, shovel and hoe tags. */
     static boolean needsNoTool(BlockState state) {
         return !(state.is(BlockTags.MINEABLE_WITH_PICKAXE) || state.is(BlockTags.MINEABLE_WITH_AXE) || state.is(BlockTags.MINEABLE_WITH_SHOVEL) || state.is(BlockTags.MINEABLE_WITH_HOE));
@@ -206,9 +231,22 @@ public final class Vein {
      * One block of a vein through {@code ServerPlayerGameMode.destroyBlock}: drops, XP, stats, exhaustion, tool wear and
      * the loader's break events (claims) all run as for a block mined by hand. That path already charges the tool, so
      * with {@code durability} off the damage is put back instead of charging again.
+     * It always uses the main hand, so a tool that moved to another slot mid-vein is put there for the length of the break.
      */
     public static Result breakOne(ServerPlayer player, ItemStack tool, BlockPos pos, String group) {
-        if (player.getMainHandItem() != tool) return Result.TOOL_CHANGED;
+        int slot = slotOf(player, tool);
+        if (slot < 0) return Result.TOOL_CHANGED;
+        int hand = selected(player);
+        Inventory inv = player.getInventory();
+        swap(inv, hand, slot);
+        try {
+            return breakHeld(player, tool, pos, group);
+        } finally {
+            swap(inv, hand, slot);
+        }
+    }
+
+    private static Result breakHeld(ServerPlayer player, ItemStack tool, BlockPos pos, String group) {
         if (tool.isDamageableItem() && tool.getMaxDamage() - tool.getDamageValue() <= 1) return Result.WORN;
         ServerLevel level = player.level();
         if (!loaded(level, pos) || !level.mayInteract(player, pos)) return Result.SKIPPED;
